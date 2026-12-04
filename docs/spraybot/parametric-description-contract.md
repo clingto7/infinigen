@@ -97,7 +97,9 @@ reason. The certified manifest is
 `scripts/spraybot_parametric_readiness.json`; only its entries may claim
 `ready` and use `parametric.json`. Adding a new interface therefore requires
 only its shared primitive adapters plus the same batch gate, then one manifest
-entry after evidence is complete.
+entry after evidence is complete. Certification changes which schema and file
+name an episode advertises, so run at least one smoke seed in the certified
+state before production generation relies on it.
 
 The Web UI is the primary manual review surface. It must support both live
 generation and loading one existing review root containing all interfaces in a

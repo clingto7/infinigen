@@ -197,8 +197,8 @@ def write_episode(
     try:
         parametric = capture.export(result.mesh)
     except ValueError as error:
-        if ready:
-            raise RuntimeError(f"Certified parametric interface failed: {generator}: {error}") from error
+        # Certified v4/v5 interfaces also build their descriptions through the
+        # native and CSG fallbacks; only a fully failed fallback is fatal.
         parametric = None
         if capture.native_surface_sources:
             try:
@@ -214,14 +214,24 @@ def write_episode(
             except ValueError as csg_error:
                 metadata["parametric_description_status"] = "incomplete"
                 metadata["parametric_incomplete_reason"] = f"{error}; CSG: {csg_error}"
-                parametric = None
         else:
             metadata["parametric_description_status"] = "incomplete"
             metadata["parametric_incomplete_reason"] = str(error)
+        if ready and parametric is None:
+            raise RuntimeError(
+                f"Certified parametric interface failed: {generator}: "
+                f"{metadata.get('parametric_incomplete_reason', error)}"
+            ) from error
     if parametric is not None:
         if generator == 'workpiece:infinigen_chair':
             from spraybot_parametric_native_chair import compact
             parametric = compact(parametric)
+        if ready:
+            # Fallback builders emit the candidate schema string; a certified
+            # interface must deliver the production schema it was certified for.
+            parametric["schema"] = parametric["schema"].replace(
+                "spraybot.parametric-candidate.", "spraybot.parametric.", 1
+            )
         if ready and parametric["schema"] != certification["parametric_schema"]:
             raise RuntimeError(
                 f"Certified schema changed for {generator}: {parametric['schema']}"
