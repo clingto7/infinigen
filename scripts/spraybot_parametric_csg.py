@@ -19,6 +19,11 @@ from spraybot_parametric_sweep_validate import _distance_to_triangle
 
 MAX_PLANAR_ERROR_M = 2.5e-4
 
+# Numerically degenerate triangles carry no winding information and must not
+# split surfaces by their sign. Real shell faces stay above ~3e-8 m^2 of
+# doubled area while boolean slivers fall below 1e-10 m^2.
+SLIVER_SIGNED_AREA_M2 = 2e-10
+
 
 def recover_missing_lineage(operations: list[dict], source_ids: list[int],
                             face_ids: list[int], vertices: np.ndarray,
@@ -313,10 +318,10 @@ def build(episode: Path, metadata: dict | None = None) -> dict:
         triangle_normals = np.cross(mapped[:, 1]-mapped[:, 0], mapped[:, 2]-mapped[:, 0])
         signed = triangle_normals @ source_normal
         dominant = 1 if signed.sum() >= 0 else -1
-        threshold = 1e-8 * max(float(np.max(np.abs(signed))), 1e-20)
         orientations = defaultdict(list)
         for triangle_id, value in zip(ids, signed):
-            orientations[dominant if abs(value) < threshold else (1 if value > 0 else -1)].append(triangle_id)
+            orientations[dominant if abs(value) < SLIVER_SIGNED_AREA_M2
+                         else (1 if value > 0 else -1)].append(triangle_id)
         for orientation, member_ids in sorted(orientations.items()):
             parts[(part_id, name)].extend(_group_surfaces(
                 vertices, faces, member_ids, operation, face_id, transform,
