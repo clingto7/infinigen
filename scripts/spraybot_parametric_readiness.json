@@ -176,6 +176,118 @@
     "workpiece:wall_cabinet": {
       "parametric_schema": "spraybot.parametric.v3",
       "tested_seeds": 20
+    },
+    "workpiece:folding_screen": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:legged_cabinet": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:wardrobe": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:louvered_cabinet": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:arched_door": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:louvered_door": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:bar_stool": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:square_stool": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:two_tier_coffee_table": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:cantilever_chair": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:opus_chair": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:storage_drawer_cabinet": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:storage_shelf_on_base": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:storage_composite_cabinet": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:storage_bed": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:legged_bed": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:circle_rect_duct": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:crossing_bores": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:cross_pipe": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:eccentric_reducer": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:flanged_elbow": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:helical_groove": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:radial_rib_shell": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:tee_pipe": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:windowed_cylinder": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:connected_drums": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:stepped_column": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:car_bumper": {
+      "parametric_schema": "spraybot.parametric.v5",
+      "tested_seeds": 20
     }
   }
 }
