@@ -75,7 +75,8 @@ applied to affected cabinet interfaces during the 20-seed regression. It
 checks inward door/drawer faces, drawer boxes, inner and outer back faces,
 and reason/target consistency where the part legend identifies those parts.
 It assumes an axis-aligned +X front and does not infer whether a narrow gap
-is traversable; ambiguous openness remains for visual review.
+is traversable; backs next to an open bay and ambiguous cavity boundaries
+remain for visual review.
 
 ## Existing Spraybot precedents
 
