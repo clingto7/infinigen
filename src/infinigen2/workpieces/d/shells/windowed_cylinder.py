@@ -52,7 +52,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     cut(
         shell,
         cylinder(inner_r, height + 0.06, center=(0.0, 0.0, height * 0.5), vertices=48),
-        what="cylinder bore",
+        what="cylinder bore", internal_cavity=True,
     )
     half_chord = outer_r * math.sin(opening * 0.5)
     # Stay on the window's side of the axis so the opposite wall remains.

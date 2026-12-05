@@ -77,7 +77,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
                 center_a[2] + out_a[2] * rx_a * 0.20,
             ),
         ),
-        what="drum mouth a",
+        what="drum mouth a", internal_cavity=True,
     )
     cut(
         shell,
@@ -89,7 +89,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
                 center_b[2] + axis[2] * rx_b * 0.20,
             ),
         ),
-        what="drum mouth b",
+        what="drum mouth b", internal_cavity=True,
     )
     # 内孔两端越过鼓心伸入两侧凹碗：碗心距鼓心 0.58*rx、碗半径 >=0.62*rx，
     # 故鼓心外 0.1*min(rx) 处必在碗内；两腔必连通，且远离远端外壁。
@@ -97,7 +97,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     cut(
         shell,
         cylinder(max(0.012, r_neck - wall), bore_len, mid, rotation=aim_z(axis), vertices=24),
-        what="neck bore",
+        what="neck bore", internal_cavity=True,
     )
     return rest_on_ground(finish([tag(shell, hard_material(rng_mat), "shell")]))
 

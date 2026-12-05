@@ -51,12 +51,12 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     cut(
         shell,
         cylinder(r_a - wall, len_a + 0.08, (0.0, 0.0, 0.0), aim_z(along_a), vertices=32),
-        what="cross bore a",
+        what="cross bore a", internal_cavity=True,
     )
     cut(
         shell,
         cylinder(r_b - wall, len_b + 0.08, (0.0, 0.0, skew), aim_z(direction_b), vertices=32),
-        what="cross bore b",
+        what="cross bore b", internal_cavity=True,
     )
 
     material = hard_material(rng_mat)

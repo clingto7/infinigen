@@ -49,7 +49,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             rotation=_ALONG_Y,
             vertices=40,
         ),
-        what="bore along y",
+        what="bore along y", internal_cavity=True,
     )
     cut(
         shell,
@@ -60,7 +60,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             rotation=(0.0, math.pi / 2.0, alpha),
             vertices=40,
         ),
-        what="crossing bore",
+        what="crossing bore", internal_cavity=True,
     )
     return rest_on_ground(finish([tag(shell, hard_material(rng_mat), "shell")]))
 

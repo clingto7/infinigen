@@ -13,6 +13,7 @@ from infinigen2.workpieces.d.shells.parts import (
     Category,
     box,
     cut,
+    exclude_inward_shell_faces,
     finish,
     flange_ring,
     hard_material,
@@ -147,11 +148,18 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             bevel_segments=2,
         )
     cut(plate, cutter, what="rect flange opening")
-    return rest_on_ground(finish([
+    result = finish([
         tag(shell, material, "shell"),
         tag(round_flange, material, "flange"),
         tag(plate, material, "flange"),
-    ]))
+    ])
+    exclude_inward_shell_faces(
+        result,
+        lambda z: offset * (z / length),
+        z_min=-flange_t,
+        z_max=length + flange_t,
+    )
+    return rest_on_ground(result)
 
 
 register(Category(

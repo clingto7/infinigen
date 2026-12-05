@@ -46,7 +46,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             (0.0, 0.0, floor + (height - floor + 0.04) * 0.5),
             vertices=40,
         ),
-        what="shell bore",
+        what="shell bore", internal_cavity=True,
     )
     material = hard_material(rng_mat)
     parts = [tag(shell, material, "shell")]
