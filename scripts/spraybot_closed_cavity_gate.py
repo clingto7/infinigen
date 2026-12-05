@@ -38,7 +38,9 @@ BACK_EXTENTS = {
     "workpiece:sideboard": (1, 0.15, 0.85),
     "spraybot:storage_drawer_cabinet": (2, 0.10, 0.90),
     "workpiece:dressing_table": (1, 0.15, 0.85),
-    "workpiece:nightstand": (2, None, 0.90),
+    # The upper drawer's top rail leaves its back face centers below the
+    # overall top. Seed 17 reaches 0.8998; old lower-only backs reach <0.57.
+    "workpiece:nightstand": (2, None, 0.85),
 }
 
 
