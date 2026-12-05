@@ -72,13 +72,25 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         & (centers[:, 0] < depth - 0.01)
         & facing_cavity
     )
+    # Rounded back-panel edges can face the cavity while pointing away from
+    # its center in Y/Z. Their positive X normal still identifies the inward
+    # side of this rear panel; keep the negative-X exterior paintable.
+    inside_back_edge = (
+        (face_parts == spray.part_id("back_panel"))
+        & (centers[:, 0] > 0.01)
+        & (centers[:, 1] > 0.01)
+        & (centers[:, 1] < width - 0.01)
+        & (centers[:, 2] > 0.01)
+        & (centers[:, 2] < height - 0.01)
+        & (normals[:, 0] > 0.25)
+    )
     # The fixed louvered front is closed for this coating task. Its inward
     # side is inside the cabinet even though light passes between the slats.
     inward_front = (
         np.isin(face_parts, [spray.part_id("door_frame"), spray.part_id("louver")])
         & (normals[:, 0] < -0.25)
     )
-    spray.exclude_spray_target_faces(result, inside_body | inward_front)
+    spray.exclude_spray_target_faces(result, inside_body | inside_back_edge | inward_front)
     return result
 
 
