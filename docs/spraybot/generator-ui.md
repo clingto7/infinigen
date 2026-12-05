@@ -29,6 +29,8 @@ uv run python scripts/spraybot_generator_ui_server.py \
 同一目录，与“现场生成新样本”分开；两处接口选择都支持搜索，标签格式为 `id - 工件名`。
 机器门禁通过后，用 `scripts/spraybot_interface_state.py machine-pass <interface-id> <machine-check.json>`
 将该接口记为 `awaiting_review`，并提交生成的 `reviews/interfaces/*.json`。审查结论由 Web 写入该仓库文件；Git 提交后才正式生效。review root 只保存样本和机器证据，可任意指定，不保存权威审查状态。
+批量审查若只覆盖当前注册表的一个明确子集，`spraybot_review_batch.py` 和
+`spraybot_review_automation_status.py` 都传入同一组完整接口 ID 的 `--categories`；后者会要求目录、每个 seed 的导出结果与该范围内每个接口的 20-seed 机器证据完全一致，同时在结果中分别记录注册表总数和本轮审查范围。不能把子集通过写成整个注册表通过。
 若生成几何、参数曲面、目标面策略或导出契约发生影响产物的改动，先执行
 `python scripts/spraybot_interface_state.py invalidate <interface-id> '<原因>'` 并提交，再重跑该接口的机器门禁与人工审查。
 

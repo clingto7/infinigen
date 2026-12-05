@@ -9,3 +9,9 @@
 - 修复策略：在共享 builder 中以绝对阈值分类——|signed| < 2e-10 m²（两倍面积）的退化三角形强制归入 dominant 朝向组，不再按自身符号分裂表面；真实三角形 |signed| ≥ 3.3e-8 m²，与阈值余量约 160 倍。其余 7 个带 sliver 的 seed 原本即以"归入大组"的方式通过，此修复把该行为变成确定性规则。网格与生成器代码不变，逐字节不受影响。
 - 复验：本地（`51fa0bee` 后的 builder 修复）生成 cross_pipe seed 0/1/3/10 并独立校验，全部通过，4-seed 批量门禁通过；seed 10 表面数由含孤立退化面变为与其源面正常映射一致。修复提交 `676707ff` 后 D12 全部 12 类重跑 20-seed 门禁与捕获不变性，12/12 通过，证据批次 spraybot 服务器 `/sfs/hqb/parametric-evidence/groupD12-20seed-676707ff`。生成器未变：抽查 cross_pipe seed 1/10 与 crossing_bores seed 3 的 OBJ 及逐面属性数组与 `e0d9f26c` 批次逐字节/逐元素一致（`face_attributes.npz` 的 zip 容器时间戳除外），car_bumper 三个文件全部逐字节一致。该批已加入参数化就绪清单（schema `spraybot.parametric.v4`）；人工 Web 审查另行进行。
 - 门禁行为：现有校验器已能拒绝该缺陷（本次即由它发现），无需新增回归检查；适用范围与误报边界记录于本条目。
+
+## 2026-12-05：内腔目标面修复
+
+- 症状：交叉管道的流道孔壁在旧版 seed 0–9 中仍被标为喷涂目标；代表面与正式缺陷记录见 `reviews/interfaces/workpiece__cross_pipe.json`（`27f8b2a2`）。
+- 根因与修复：布尔减料产生的孔壁没有保留非目标来源，导出时被统一设为目标。减料刀具携带 `internal_cavity` 逐面原因，并在后续布尔运算中保留；保留外壁、开口边和法兰等目标面；见 `cd12f7c1`。
+- 验证：本机 seed 0、1 生成后有内腔非目标和外壳目标；seed 0 Web 导出通过壳体字段检查。20 seed 远端门禁接入见 `6adc79f6`，结果待完成。门禁只检查代表性内外面，仍须逐 seed 人工审查全部腔壁。
