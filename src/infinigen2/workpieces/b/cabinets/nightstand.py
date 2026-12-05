@@ -23,7 +23,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         (depth, width, upper_h),
         front_style="drawer",
         n_spaces_y=1,
-        n_spaces_z=n_drawers,
+        n_spaces_z=n_drawers, back_width=0.02,
     )
     return assemble.place_stack(lower, upper, lower_h)
 

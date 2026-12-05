@@ -87,6 +87,7 @@ def open_bay(
     dimensions: tuple[float, float, float],
     n_spaces_y: int | None = None,
     n_spaces_z: int | None = None,
+    back_width: float | None = None,
 ) -> pf.MeshObject:
     """Open cell shelf. dimensions are depth, width, height; min corner at the origin."""
     bay = storage.storage_cell_shelf_rand(
@@ -94,6 +95,7 @@ def open_bay(
         dimensions=pf.Vector(dimensions),
         n_spaces_y=n_spaces_y,
         n_spaces_z=n_spaces_z,
+        back_width=back_width,
         spray_tags=True,
     ).mesh
     spray.remap_spray_part(bay, _SHELF_PARTS)
@@ -112,6 +114,7 @@ def fronted_bay(
     front_style: str,
     n_spaces_y: int | None = 1,
     n_spaces_z: int | None = None,
+    back_width: float | None = None,
 ) -> pf.MeshObject:
     """Door or drawer cabinet. The front slab is inside the given depth."""
     bay = storage.storage_composite_rand(
@@ -120,6 +123,7 @@ def fronted_bay(
         n_spaces_y=n_spaces_y,
         n_spaces_z=n_spaces_z,
         front_style=front_style,
+        back_width=back_width,
         spray_tags=True,
     ).mesh
     return adopt_storage(bay)

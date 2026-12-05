@@ -63,7 +63,7 @@ def _side_cell_shelf_base_rand(
         rng_aspect,
         rng_width,
     ) = rng.spawn(8)
-    back_width = pf.control.choice(
+    back_width = 0.02 if spray_tags else pf.control.choice(
         rng_back_choice,
         [
             (0.0, 1.0),

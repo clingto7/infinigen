@@ -17,11 +17,11 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     side = pf.random.uniform(rng_size, 0.34, 0.48)
     center = pf.random.uniform(rng_size, 0.55, 0.80)
     front = pf.control.choice(rng_front, [("door", 1.0), ("drawer", 1.0)])
-    left = assemble.open_bay(rng_left, (depth, side, height), 1, 1)
+    left = assemble.open_bay(rng_left, (depth, side, height), 1, 1, back_width=0.02)
     middle = assemble.fronted_bay(
-        rng_mid, (depth, center, height), front, n_spaces_y=1, n_spaces_z=1
+        rng_mid, (depth, center, height), front, n_spaces_y=1, n_spaces_z=1, back_width=0.02
     )
-    right = assemble.open_bay(rng_right, (depth, side, height), 1, 1)
+    right = assemble.open_bay(rng_right, (depth, side, height), 1, 1, back_width=0.02)
     return assemble.place_row([(left, side), (middle, center), (right, side)])
 
 
