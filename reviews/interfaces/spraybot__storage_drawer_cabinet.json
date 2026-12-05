@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "spraybot:storage_drawer_cabinet",
-  "status": "awaiting_review",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "79e44cabe84525a0e521cb7650549e11d4a96558a3c242789743e87378975935",
@@ -10,7 +10,26 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-05T06:17:33.255957+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。上层抽屉腔缺背板；seed 1/2 只有下层背板，seed 3/7 上下均有。seed 1 的 outer_frame triangle 4893、4897、4898、4912 仍为喷涂目标，4912 另有 geometry_accessible=false。",
+    "field_issues": [
+      {
+        "seed": 1,
+        "field": "spray_target",
+        "note": "outer_frame triangle 4893/4897/4898/4912 为目标，封闭抽屉腔内面不应为目标。"
+      }
+    ],
+    "seed_issues": [
+      {
+        "seed": 1,
+        "note": "上层抽屉腔缺背板；seed 1/2 只有下层背板，seed 3/7 上下均有。seed 1 的 outer_frame triangle 4893、4897、4898、4912 仍为喷涂目标，4912 另有 geometry_accessible=false。"
+      }
+    ],
+    "interface_id": "spraybot:storage_drawer_cabinet",
+    "reviewed_at": "2026-12-05T13:22:01.576032+00:00"
+  },
   "review_history": [
     {
       "human_review": {

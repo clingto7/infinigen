@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:corner_cabinet",
-  "status": "awaiting_review",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "869dce342386641817d4af2e967b8224483771b9e347da3174f044300a9a6c1d",
@@ -10,7 +10,20 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-05T06:26:29.020641+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。seed 7 两侧完整；seed 2 无背板，其他 seed 随机缺一侧。",
+    "field_issues": [],
+    "seed_issues": [
+      {
+        "seed": 2,
+        "note": "seed 7 两侧完整；seed 2 无背板，其他 seed 随机缺一侧。"
+      }
+    ],
+    "interface_id": "workpiece:corner_cabinet",
+    "reviewed_at": "2026-12-05T13:22:01.578181+00:00"
+  },
   "review_history": [
     {
       "human_review": {
