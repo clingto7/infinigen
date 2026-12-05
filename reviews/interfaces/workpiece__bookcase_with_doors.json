@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:bookcase_with_doors",
-  "status": "ready",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "dcf66bfe7ee3e06f2967c0b95105892666f7a2a8cf1254a3e61af36ecd2cb2de",
@@ -11,12 +11,39 @@
     "recorded_at": "2026-11-23T15:48:39.453654+00:00"
   },
   "human_review": {
-    "status": "accepted",
-    "reviewer": "hqb",
-    "notes": "2026-11-23 人工审查通过：10 seed 几何、逐面字段与参数化叠层复查无问题；把手为部件策略排除（非喷涂目标），玻璃为材料排除；机器证据 /sfs/hqb/parametric-evidence/furniture12-20seed-eff0fe3d（20 seed 门禁+捕获不变性）。",
-    "field_issues": [],
-    "seed_issues": [],
     "interface_id": "workpiece:bookcase_with_doors",
-    "reviewed_at": "2026-11-23T15:48:39.454723+00:00"
-  }
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "reviewed_at": "2026-12-05T04:50:22.786623+00:00",
+    "notes": "2026-12-05 用户确认固定闭合姿态下，封闭空间内部面不应作为喷涂目标；柜体外背面和其余外露面保持原策略。旧 review root: /sfs/hqb/review-roots/review-66-seeds10-f636f3cd。",
+    "field_issues": [
+      {
+        "seed": 0,
+        "field": "spray_target",
+        "note": "旧 seed 0 的关闭门/抽屉或带盖腔体没有逐面排除内部；原始部件中相关面整体 spray_target=True。按固定闭合姿态重新标注，并保留外露面。"
+      }
+    ],
+    "seed_issues": []
+  },
+  "review_history": [
+    {
+      "human_review": {
+        "status": "accepted",
+        "reviewer": "hqb",
+        "notes": "2026-11-23 人工审查通过：10 seed 几何、逐面字段与参数化叠层复查无问题；把手为部件策略排除（非喷涂目标），玻璃为材料排除；机器证据 /sfs/hqb/parametric-evidence/furniture12-20seed-eff0fe3d（20 seed 门禁+捕获不变性）。",
+        "field_issues": [],
+        "seed_issues": [],
+        "interface_id": "workpiece:bookcase_with_doors",
+        "reviewed_at": "2026-11-23T15:48:39.454723+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "dcf66bfe7ee3e06f2967c0b95105892666f7a2a8cf1254a3e61af36ecd2cb2de",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-23T15:48:39.453654+00:00"
+      }
+    }
+  ]
 }
