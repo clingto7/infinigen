@@ -4,7 +4,10 @@
 柜体是开敞格。门扇数是构型，门芯是斜百叶而不是平板。
 """
 
+import numpy as np
 import procfunc as pf
+
+from infinigen2.util import spray
 
 from infinigen2.workpieces.assemble import open_bay
 from infinigen2.workpieces.c.cabinets.parts import (
@@ -53,7 +56,30 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         parts.extend(_louver_leaf(
             material, (depth + 0.004, index * leaf_w, 0.0), leaf_w, height, 0.018
         ))
-    return join_tagged(parts)
+    result = join_tagged(parts)
+    mesh = result.item().data
+    centers = np.asarray([face.center[:] for face in mesh.polygons], dtype=float)
+    normals = np.asarray([face.normal[:] for face in mesh.polygons], dtype=float)
+    face_parts = np.asarray(pf.ops.attr.read_attribute(result, "spray_part", domain="FACE"))
+    cavity_center = np.asarray([depth * 0.5, width * 0.5, height * 0.5])
+    inward = cavity_center - centers
+    facing_cavity = np.einsum("ij,ij->i", normals, inward) > (
+        0.2 * np.linalg.norm(inward, axis=1)
+    )
+    inside_body = (
+        np.isin(face_parts, [spray.part_id("carcass"), spray.part_id("back_panel")])
+        & (centers[:, 0] > 0.01)
+        & (centers[:, 0] < depth - 0.01)
+        & facing_cavity
+    )
+    # The fixed louvered front is closed for this coating task. Its inward
+    # side is inside the cabinet even though light passes between the slats.
+    inward_front = (
+        np.isin(face_parts, [spray.part_id("door_frame"), spray.part_id("louver")])
+        & (normals[:, 0] < -0.25)
+    )
+    spray.exclude_spray_target_faces(result, inside_body | inward_front)
+    return result
 
 
 register(Category(
