@@ -85,6 +85,25 @@ def check_episode(episode: Path) -> dict:
     if np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
         errors.append("closed drawer front rear still targets a face")
     back = named("back_panel")
+    if metadata["generator"] == "workpiece:louvered_cabinet":
+        areas = 0.5 * np.linalg.norm(
+            np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]),
+            axis=1,
+        )
+        carcass = named("carcass")
+        louver = named("louver")
+        inner_area = areas[carcass & (reason == 3) & ~target].sum()
+        total_area = areas[carcass].sum()
+        if total_area <= 0 or inner_area < 0.15 * total_area:
+            errors.append("louvered cabinet inner carcass was not excluded")
+        if not np.any(carcass & target):
+            errors.append("louvered cabinet lost its exterior carcass targets")
+        if not np.any(louver & (reason == 3) & ~target):
+            errors.append("louver rear has no excluded faces")
+        if not np.any(louver & target):
+            errors.append("louver front lost its targets")
+        if np.any(back) and (not np.any(back & (reason == 3)) or not np.any(back & target)):
+            errors.append("louvered cabinet back lost its inner or outer policy")
     generator = metadata["generator"]
     if generator in REQUIRED_BACK_GENERATORS:
         if not np.any(back):

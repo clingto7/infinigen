@@ -21,41 +21,79 @@ SHELLS = frozenset({
 })
 
 
-def check_model(path: Path) -> dict:
-    model = json.loads(path.read_text(encoding="utf-8"))
-    generator = model["generator"]
+def check_fields(
+    generator: str,
+    seed: int,
+    triangle_count: int,
+    target: np.ndarray,
+    reason: np.ndarray,
+    parts: np.ndarray,
+    legend: dict[int, str],
+) -> dict:
     if generator not in {f"workpiece:{name}" for name in SHELLS}:
         raise ValueError(f"not a hollow-shell interface: {generator}")
-    triangles = model["triangles"]
-    target = np.asarray(model["spray_target"], dtype=bool)
-    reason = np.asarray(model["spray_target_reason"], dtype=int)
-    parts = np.asarray(model["part_id"], dtype=int)
-    if any(len(field) != len(triangles) for field in (target, reason, parts)):
-        raise ValueError(f"triangle field length mismatch: {path}")
-    legend = {int(key): name for key, name in model["part_legend"].items()}
+    if any(len(field) != triangle_count for field in (target, reason, parts)):
+        raise ValueError(f"{generator} seed {seed}: triangle field length mismatch")
     shell_ids = [part for part, name in legend.items() if name == "shell"]
     if len(shell_ids) != 1:
-        raise ValueError(f"missing unique shell part: {path}")
+        raise ValueError(f"{generator} seed {seed}: missing unique shell part")
     shell = parts == shell_ids[0]
     cavity = reason == 3
     if np.any(cavity & target) or np.any((~target) & (reason == 0)):
-        raise ValueError(f"spray target and reason disagree: {path}")
+        raise ValueError(f"{generator} seed {seed}: spray target and reason disagree")
     inner_count = int(np.count_nonzero(shell & cavity & ~target))
     outer_count = int(np.count_nonzero(shell & target))
     if inner_count == 0 or outer_count == 0:
-        raise ValueError(f"shell lost inner exclusion or outer targets: {path}")
+        raise ValueError(f"{generator} seed {seed}: shell lost inner exclusion or outer targets")
     if inner_count < 0.05 * np.count_nonzero(shell):
-        raise ValueError(f"shell cavity exclusion implausibly sparse: {path}")
+        raise ValueError(f"{generator} seed {seed}: shell cavity exclusion implausibly sparse")
     for part, name in legend.items():
         if name in {"flange", "rib"} and np.any(parts == part) and not np.any((parts == part) & target):
-            raise ValueError(f"all {name} faces lost target status: {path}")
+            raise ValueError(f"{generator} seed {seed}: all {name} faces lost target status")
     return {
         "generator": generator,
-        "seed": model["seed"],
-        "triangles": len(triangles),
+        "seed": seed,
+        "triangles": triangle_count,
         "inner_shell_triangles": inner_count,
         "outer_shell_triangles": outer_count,
     }
+
+
+def check_model(path: Path) -> dict:
+    model = json.loads(path.read_text(encoding="utf-8"))
+    return check_fields(
+        model["generator"], int(model["seed"]), len(model["triangles"]),
+        np.asarray(model["spray_target"], dtype=bool),
+        np.asarray(model["spray_target_reason"], dtype=int),
+        np.asarray(model["part_id"], dtype=int),
+        {int(key): name for key, name in model["part_legend"].items()},
+    )
+
+
+def check_episode(episode: Path) -> dict:
+    metadata = json.loads((episode / "metadata.json").read_text(encoding="utf-8"))
+    structure = json.loads((episode / "structure.json").read_text(encoding="utf-8"))
+    with np.load(episode / "face_attributes.npz") as fields:
+        target = fields["spray_target"].astype(bool)
+        reason = fields["spray_target_reason"].astype(int)
+        parts = fields["spray_part"].astype(int)
+    with (episode / metadata["model_file"]).open(encoding="ascii") as stream:
+        triangle_count = sum(line.startswith("f ") for line in stream)
+    return check_fields(
+        metadata["generator"], int(metadata["seed"]), triangle_count,
+        target, reason, parts,
+        {int(key): name for key, name in structure["part_legend"].items()},
+    )
+
+
+def check_batch(batch: Path, minimum_seeds: int = 20) -> dict:
+    episodes = sorted(path.parent for path in batch.glob("episode_*/metadata.json"))
+    if len(episodes) < minimum_seeds:
+        raise ValueError(f"need {minimum_seeds} episodes; found {len(episodes)}")
+    rows = [check_episode(episode) for episode in episodes]
+    if len({row["seed"] for row in rows}) != len(rows):
+        raise ValueError(f"{batch}: repeated seed")
+    return {"status": "shell_cavity_policy_passed", "episodes": len(rows), "rows": rows}
 
 
 def check_root(root: Path, minimum_seeds: int = 10) -> dict:

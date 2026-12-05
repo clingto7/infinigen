@@ -41,6 +41,7 @@ def main():
         from spraybot_parametric_gate import gate
         from spraybot_parametric_compare_uncaptured import compare
         from spraybot_closed_cavity_gate import check_batch
+        from spraybot_shell_cavity_gate import SHELLS, check_batch as check_shell_batch
         category = args.one.split(':', 1)[1]
         batch = args.output / args.one
         batch.mkdir(exist_ok=True)
@@ -59,10 +60,13 @@ def main():
             'workpiece:sliding_door_cabinet', 'workpiece:storage_chest',
             'workpiece:legged_cabinet', 'workpiece:storage_bench',
             'workpiece:dressing_table', 'spraybot:storage_cabinet_single_door',
+            'workpiece:louvered_cabinet',
             'spraybot:storage_drawer_cabinet', 'spraybot:storage_composite_cabinet',
             'spraybot:storage_bed', 'spraybot:storage_coffee_table',
         }:
             result['closed_cavity_policy'] = check_batch(batch, args.count)
+        if args.one in {f'workpiece:{name}' for name in SHELLS}:
+            result['shell_cavity_policy'] = check_shell_batch(batch, args.count)
         (batch / 'machine-check.json').write_text(json.dumps(result, indent=2) + '\n')
         return
     from spraybot_parametric_readiness import load
