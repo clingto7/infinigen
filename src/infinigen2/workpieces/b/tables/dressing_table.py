@@ -46,7 +46,7 @@ def _mirror(
 def build(rng: pf.RNG) -> pf.MeshObject:
     rng_desk, rng_mirror, rng_mat = rng.spawn(3)
     body = desk.desk_with_side_storage_rand(
-        rng_desk, spray_tags=True, front_style="drawer", shared_parts=True
+        rng_desk, spray_tags=True, front_style="drawer", shared_parts=True, back_width=0.02
     ).mesh
     x0, _x1, y0, y1, _z0, z1 = assemble.vertex_bounds(body)
     desk_width = y1 - y0

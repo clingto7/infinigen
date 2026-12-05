@@ -28,13 +28,17 @@ REQUIRED_BACK_GENERATORS = {
     "workpiece:nightstand",
 }
 
-BACK_COVERAGE = {
-    "workpiece:tv_stand": (1, 3), "workpiece:bookcase_with_doors": (1, 2),
-    "workpiece:corner_cabinet": (2, 0), "workpiece:kitchen_island": (1, 2),
-    "workpiece:sideboard": (1, 2), "spraybot:storage_drawer_cabinet": (2, 1),
-    "workpiece:sliding_door_cabinet": (1, 1), "workpiece:wall_cabinet": (1, 1),
-    "workpiece:wardrobe": (1, 1), "workpiece:storage_bench": (1, 1),
-    "workpiece:dressing_table": (1, 2), "workpiece:nightstand": (2, 1),
+BACK_EXTENTS = {
+    # Axis, lowest and highest required back-face positions normalized by the
+    # whole workpiece. A single continuous panel covering both sections is
+    # acceptable. Face centres need not sample a particular interior height.
+    "workpiece:tv_stand": (1, 0.15, 0.85),
+    "workpiece:bookcase_with_doors": (2, 0.10, 0.90),
+    "workpiece:kitchen_island": (1, 0.35, 0.85),
+    "workpiece:sideboard": (1, 0.15, 0.85),
+    "spraybot:storage_drawer_cabinet": (2, 0.10, 0.90),
+    "workpiece:dressing_table": (1, 0.15, 0.85),
+    "workpiece:nightstand": (2, None, 0.90),
 }
 
 
@@ -109,7 +113,6 @@ def check_episode(episode: Path) -> dict:
         if not np.any(back):
             errors.append("required pinned back_panel is missing")
         else:
-            axis, bands = BACK_COVERAGE[generator]
             if generator == "workpiece:corner_cabinet":
                 x_min, y_min = centers[:, 0].min(), centers[:, 1].min()
                 x_span = max(centers[:, 0].max() - x_min, 1e-6)
@@ -120,23 +123,28 @@ def check_episode(episode: Path) -> dict:
                 return_back = back & (normals[:, 1] < -0.75) & (
                     centers[:, 1] <= y_min + 0.08 * y_span
                 )
-                if not np.any(main_back):
-                    errors.append("main cabinet back coverage is missing")
-                if not np.any(return_back):
-                    errors.append("return cabinet back coverage is missing")
-            else:
-                lo, hi = centers[:, axis].min(), centers[:, axis].max()
-                occupied = sum(
-                    np.any(back & (centers[:, axis] >= lo + (hi - lo) * i / bands)
-                              & (centers[:, axis] <= lo + (hi - lo) * (i + 1) / bands))
-                    for i in range(bands)
+                areas = 0.5 * np.linalg.norm(
+                    np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]),
+                    axis=1,
                 )
-                if occupied < bands:
-                    errors.append(f"back_panel does not cover all {bands} structural regions")
-            if generator in {"workpiece:nightstand", "spraybot:storage_drawer_cabinet"}:
-                z = centers[back, 2]
-                if z.max() <= centers[:, 2].min() + 0.55 * (centers[:, 2].max() - centers[:, 2].min()):
-                    errors.append("upper storage section lacks a back_panel")
+                # OBJ coordinates are millimetres. A panel side edge cannot
+                # impersonate the other cabinet's broad exterior back.
+                if areas[main_back].sum() < 50_000:
+                    errors.append("main cabinet back coverage is missing")
+                if areas[return_back].sum() < 50_000:
+                    errors.append("return cabinet back coverage is missing")
+            elif generator in BACK_EXTENTS:
+                axis, low_limit, high_limit = BACK_EXTENTS[generator]
+                lo, hi = centers[:, axis].min(), centers[:, axis].max()
+                position = (centers[back, axis] - lo) / max(hi - lo, 1e-6)
+                if low_limit is not None and position.min() > low_limit:
+                    errors.append("back_panel does not reach the lower/left section")
+                if position.max() < high_limit:
+                    errors.append("back_panel does not reach the upper/right section")
+                if generator == "workpiece:tv_stand" and not np.any(
+                    np.abs(position - 0.50) < 0.08
+                ):
+                    errors.append("TV stand middle back_panel is missing")
     if np.any(back):
         if metadata["generator"] == "workpiece:corner_cabinet":
             # The +Y return bay's -X back-panel edge is an interior edge.

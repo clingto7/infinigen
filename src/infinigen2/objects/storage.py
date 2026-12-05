@@ -1560,7 +1560,7 @@ def storage_drawer_door_rand(
         1,
         None,
         frame_material,
-        back_width=0.02,
+        back_width=0.02 if spray_tags else None,
         frame_thickness=board,
         row_divider_width=board,
         col_divider_width=board,

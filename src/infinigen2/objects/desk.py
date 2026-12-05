@@ -52,6 +52,7 @@ def _side_cell_shelf_base_rand(
     spray_tags: bool = False,
     front_style: str | None = None,
     shared_parts: bool = False,
+    back_width: float | None = None,
 ) -> pf.MeshObject:
     (
         rng_frame,
@@ -63,7 +64,7 @@ def _side_cell_shelf_base_rand(
         rng_aspect,
         rng_width,
     ) = rng.spawn(8)
-    back_width = 0.02 if spray_tags else pf.control.choice(
+    back_width = back_width if back_width is not None else pf.control.choice(
         rng_back_choice,
         [
             (0.0, 1.0),
@@ -192,6 +193,7 @@ def _side_storage_tabletop_surface_rand(
     spray_tags: bool = False,
     front_style: str | None = None,
     shared_parts: bool = False,
+    back_width: float | None = None,
 ) -> pf.MeshObject:
     from infinigen2.util import spray
 
@@ -205,6 +207,7 @@ def _side_storage_tabletop_surface_rand(
         spray_tags=spray_tags,
         front_style=front_style,
         shared_parts=shared_parts,
+        back_width=back_width,
     )
     result = table.table_dining_rand(
         rng_table,
@@ -336,6 +339,7 @@ def desk_with_side_storage_rand(
     spray_tags: bool = False,
     front_style: str | None = None,
     shared_parts: bool = False,
+    back_width: float | None = None,
 ) -> DeskResult:
     rng_dimensions, rng_surface = rng.spawn(2)
     if dimensions is None:
@@ -346,6 +350,7 @@ def desk_with_side_storage_rand(
         spray_tags=spray_tags,
         front_style=front_style,
         shared_parts=shared_parts,
+        back_width=back_width,
     )
     mesh.item().name = "desk"
     return DeskResult(mesh)
