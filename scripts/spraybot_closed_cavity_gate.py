@@ -48,7 +48,14 @@ def check_episode(episode: Path) -> dict:
         errors.append("open-front cells were excluded as closed cavities")
     if np.any(named("drawer_box") & target):
         errors.append("closed drawer box still targets a face")
-    if np.any(named("door_frame", "door_panel") & (normals[:, 0] < -0.75) & target):
+    door = named("door_frame", "door_panel")
+    if metadata["generator"] == "workpiece:corner_cabinet":
+        # The return bay faces +Y. Its exposed side also has -X normals, so
+        # a global -X target assertion would reject legitimate outside faces.
+        for axis, name in ((0, "+X"), (1, "+Y")):
+            if not np.any(door & (normals[:, axis] < -0.75) & (reason == 3)):
+                errors.append(f"closed {name} door has no excluded rear")
+    elif np.any(door & (normals[:, 0] < -0.75) & target):
         errors.append("closed door rear still targets a face")
     if np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
         errors.append("closed drawer front rear still targets a face")

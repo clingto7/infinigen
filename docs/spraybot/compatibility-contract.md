@@ -74,9 +74,11 @@ The exported-artifact check in `scripts/spraybot_closed_cavity_gate.py` is
 applied to affected cabinet interfaces during the 20-seed regression. It
 checks inward door/drawer faces, drawer boxes, inner and outer back faces,
 and reason/target consistency where the part legend identifies those parts.
-It assumes an axis-aligned +X front and does not infer whether a narrow gap
-is traversable; backs next to an open bay and ambiguous cavity boundaries
-remain for visual review.
+It assumes an axis-aligned +X front for the direct rear-face assertion. The
+L-shaped corner cabinet instead requires evidence of excluded rear faces in
+both +X and +Y bays, because a visible side of its return door also faces -X.
+The check does not infer whether a narrow gap is traversable; backs next to
+an open bay and ambiguous cavity boundaries remain for visual review.
 
 ## Existing Spraybot precedents
 
