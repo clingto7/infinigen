@@ -60,7 +60,7 @@ def main():
             'workpiece:legged_cabinet', 'workpiece:storage_bench',
             'workpiece:dressing_table', 'spraybot:storage_cabinet_single_door',
             'spraybot:storage_drawer_cabinet', 'spraybot:storage_composite_cabinet',
-            'spraybot:storage_bed',
+            'spraybot:storage_bed', 'spraybot:storage_coffee_table',
         }:
             result['closed_cavity_policy'] = check_batch(batch, args.count)
         (batch / 'machine-check.json').write_text(json.dumps(result, indent=2) + '\n')

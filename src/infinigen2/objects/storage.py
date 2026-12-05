@@ -744,7 +744,8 @@ def _exclude_closed_storage_faces(
     # Cell boards are excluded only when the back and closed front bound a
     # cavity. Strict exterior bounds protect the outer back and other faces.
     inside_cell = (
-        (back_width > epsilon)
+        (front_style in ("door", "drawer"))
+        & (back_width > epsilon)
         & np.isin(parts, [0, 1, 2, 3])
         & (centers[:, 0] > epsilon)
         & ((normals[:, 0] > -0.75) | (centers[:, 0] > back_width * 0.5))

@@ -43,6 +43,9 @@ def check_episode(episode: Path) -> dict:
     errors = []
     if np.any((reason == 3) & target):
         errors.append("internal_cavity reason still targets a face")
+    closed = np.any(named("door_frame", "door_panel", "drawer_front", "drawer"))
+    if metadata["generator"] not in {"workpiece:storage_chest", "spraybot:storage_bed"} and not closed and np.any(reason == 3):
+        errors.append("open-front cells were excluded as closed cavities")
     if np.any(named("drawer_box") & target):
         errors.append("closed drawer box still targets a face")
     if np.any(named("door_frame", "door_panel") & (normals[:, 0] < -0.75) & target):
