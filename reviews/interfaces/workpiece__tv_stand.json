@@ -1,29 +1,16 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:tv_stand",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "3b1122ccd4ec4cc52abe70cf6ecdd1de895c7b812e20c921986ab6f65f6cab4d",
-    "source_commit": "919ba5a1",
+    "sha256": "53f06714c9017023efa551c7463036e6f7d53ffb953c36ca74cb02a5c43bc832",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-12-05T06:17:33.268977+00:00"
+    "recorded_at": "2026-12-05T15:59:31.985520+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。三个并列柜格的背板不完整；10 个 seed 仅有一块或两块背板。",
-    "field_issues": [],
-    "seed_issues": [
-      {
-        "seed": 0,
-        "note": "三个并列柜格的背板不完整；10 个 seed 仅有一块或两块背板。"
-      }
-    ],
-    "interface_id": "workpiece:tv_stand",
-    "reviewed_at": "2026-12-05T13:22:01.582656+00:00"
-  },
+  "human_review": null,
   "review_history": [
     {
       "human_review": {
@@ -67,6 +54,30 @@
         "geometry_episodes": 20,
         "invariance_seeds": 20,
         "recorded_at": "2026-11-23T15:48:39.460384+00:00"
+      }
+    },
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。三个并列柜格的背板不完整；10 个 seed 仅有一块或两块背板。",
+        "field_issues": [],
+        "seed_issues": [
+          {
+            "seed": 0,
+            "note": "三个并列柜格的背板不完整；10 个 seed 仅有一块或两块背板。"
+          }
+        ],
+        "interface_id": "workpiece:tv_stand",
+        "reviewed_at": "2026-12-05T13:22:01.582656+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "3b1122ccd4ec4cc52abe70cf6ecdd1de895c7b812e20c921986ab6f65f6cab4d",
+        "source_commit": "919ba5a1",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-12-05T06:17:33.268977+00:00"
       }
     }
   ]

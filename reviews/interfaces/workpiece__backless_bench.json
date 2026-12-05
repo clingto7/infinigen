@@ -1,22 +1,35 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:backless_bench",
-  "status": "ready",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "ef707dbfa7f6ae529a6fd6552d5fde1909b6f37ac9d9e418e0bd900bada88afc",
-    "source_commit": null,
+    "sha256": "ee64462bf510364cd9e21f19110479c4cccc25c3d0a71293d372b8d53f82b48e",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.715245+00:00"
+    "recorded_at": "2026-12-05T15:59:31.978439+00:00"
   },
-  "human_review": {
-    "status": "accepted",
-    "reviewer": "hqb",
-    "notes": "2026-11-20 用户确认本轮20个接口的模型与参数化描述均通过人工审核。结论限于模型与面字段；喷涂轨迹另行审查。",
-    "field_issues": [],
-    "seed_issues": [],
-    "interface_id": "workpiece:backless_bench",
-    "reviewed_at": "2026-11-20T15:02:04.736454+00:00"
-  }
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "status": "accepted",
+        "reviewer": "hqb",
+        "notes": "2026-11-20 用户确认本轮20个接口的模型与参数化描述均通过人工审核。结论限于模型与面字段；喷涂轨迹另行审查。",
+        "field_issues": [],
+        "seed_issues": [],
+        "interface_id": "workpiece:backless_bench",
+        "reviewed_at": "2026-11-20T15:02:04.736454+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "ef707dbfa7f6ae529a6fd6552d5fde1909b6f37ac9d9e418e0bd900bada88afc",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.715245+00:00"
+      }
+    }
+  ]
 }

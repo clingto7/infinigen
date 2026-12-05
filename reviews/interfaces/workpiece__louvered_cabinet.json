@@ -1,28 +1,41 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:louvered_cabinet",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "5d75993dfb38c23a57ee072aeca1294ec30303b9506eeb785814c0d715c68163",
-    "source_commit": null,
+    "sha256": "b698a11a1ab44c23d82e698b8e6bd2ebc160535bd0a41fdea84d2b83682e41e9",
+    "source_commit": "30543bc2135b3bad8bc6e78f7a2db0206c77ade5",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.718523+00:00"
+    "recorded_at": "2026-12-05T15:59:31.981486+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户人工审查指出百叶门柜内部无法喷涂，柜内面不属于喷涂目标；review-66-seeds10-88d56e72 的 10 个 seed 全部柜体三角面均为目标。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "柜内 carcass 面仍为目标，应按本类封闭柜内喷涂任务排除。"
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户人工审查指出百叶门柜内部无法喷涂，柜内面不属于喷涂目标；review-66-seeds10-88d56e72 的 10 个 seed 全部柜体三角面均为目标。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "柜内 carcass 面仍为目标，应按本类封闭柜内喷涂任务排除。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "workpiece:louvered_cabinet",
+        "reviewed_at": "2026-12-05T13:22:01.593167+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "5d75993dfb38c23a57ee072aeca1294ec30303b9506eeb785814c0d715c68163",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.718523+00:00"
       }
-    ],
-    "seed_issues": [],
-    "interface_id": "workpiece:louvered_cabinet",
-    "reviewed_at": "2026-12-05T13:22:01.593167+00:00"
-  }
+    }
+  ]
 }

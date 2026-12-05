@@ -1,29 +1,16 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:sideboard",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "04145585c6cc2ae6a984cc96854b913b9101028352cf5b7577a7e7b6b1df4890",
-    "source_commit": "919ba5a1",
+    "sha256": "23e6bf6640dc4e2d83dffca2c6d21026c0a339e0cb614b284efc418e328c624f",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-12-05T06:17:33.262491+00:00"
+    "recorded_at": "2026-12-05T15:59:31.971702+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。seed 2/5 无背板，其他 seed 有一块或两块；应覆盖两段柜体。",
-    "field_issues": [],
-    "seed_issues": [
-      {
-        "seed": 2,
-        "note": "seed 2/5 无背板，其他 seed 有一块或两块；应覆盖两段柜体。"
-      }
-    ],
-    "interface_id": "workpiece:sideboard",
-    "reviewed_at": "2026-12-05T13:22:01.580838+00:00"
-  },
+  "human_review": null,
   "review_history": [
     {
       "human_review": {
@@ -67,6 +54,30 @@
         "geometry_episodes": 20,
         "invariance_seeds": 20,
         "recorded_at": "2026-11-23T15:48:39.458837+00:00"
+      }
+    },
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户本轮人工审查指出背板缺失及由此导致的封闭柜内面目标标记问题；当前 review root 为 review-66-seeds10-88d56e72。seed 2/5 无背板，其他 seed 有一块或两块；应覆盖两段柜体。",
+        "field_issues": [],
+        "seed_issues": [
+          {
+            "seed": 2,
+            "note": "seed 2/5 无背板，其他 seed 有一块或两块；应覆盖两段柜体。"
+          }
+        ],
+        "interface_id": "workpiece:sideboard",
+        "reviewed_at": "2026-12-05T13:22:01.580838+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "04145585c6cc2ae6a984cc96854b913b9101028352cf5b7577a7e7b6b1df4890",
+        "source_commit": "919ba5a1",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-12-05T06:17:33.262491+00:00"
       }
     }
   ]

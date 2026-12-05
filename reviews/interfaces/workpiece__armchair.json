@@ -1,24 +1,16 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:armchair",
-  "status": "ready",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
     "sha256": "7d27b5c8cf9bd88730bb18050803e1eb07ce31349b5259176983e156c967422b",
-    "source_commit": "37ecc98142e58d35820aec3340cbc543e5a1f851",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T13:07:06.258043+00:00"
+    "recorded_at": "2026-12-05T16:11:35.647066+00:00"
   },
-  "human_review": {
-    "interface_id": "workpiece:armchair",
-    "status": "accepted",
-    "reviewer": "hqb",
-    "notes": "修复 geometry_accessible 座面与扶手连接处误标后，复审确认没有问题（2026-11-15 用户会话）。",
-    "field_issues": [],
-    "seed_issues": [],
-    "reviewed_at": "2026-11-15T13:16:26.984839+00:00"
-  },
+  "human_review": null,
   "review_history": [
     {
       "human_review": {
@@ -38,6 +30,29 @@
         "invariance_seeds": 20,
         "recorded_at": "2026-11-15T12:31:56.715077+00:00"
       }
+    },
+    {
+      "human_review": {
+        "interface_id": "workpiece:armchair",
+        "status": "accepted",
+        "reviewer": "hqb",
+        "notes": "修复 geometry_accessible 座面与扶手连接处误标后，复审确认没有问题（2026-11-15 用户会话）。",
+        "field_issues": [],
+        "seed_issues": [],
+        "reviewed_at": "2026-11-15T13:16:26.984839+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "7d27b5c8cf9bd88730bb18050803e1eb07ce31349b5259176983e156c967422b",
+        "source_commit": "37ecc98142e58d35820aec3340cbc543e5a1f851",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T13:07:06.258043+00:00"
+      }
     }
-  ]
+  ],
+  "invalidation": {
+    "reason": "New 66-interface human review round with regenerated samples",
+    "recorded_at": "2026-12-05T16:11:35.646504+00:00"
+  }
 }

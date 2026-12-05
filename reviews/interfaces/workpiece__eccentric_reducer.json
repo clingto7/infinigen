@@ -1,28 +1,41 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:eccentric_reducer",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "f15484f8c37f4d6407e81e00a628080795f3a90411cf95b3876169ebcdb35412",
-    "source_commit": null,
+    "sha256": "afb56b6542f003c80a42131f7c5cc49b440bbad5dd0d0ac9b0c5c92495cf3927",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.717089+00:00"
+    "recorded_at": "2026-12-05T15:59:31.985791+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户人工审查指出 eccentric_reducer 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "内腔代表性 triangle 1201 仍为 spray_target=true、reason=target；应保留外表面目标。"
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户人工审查指出 eccentric_reducer 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "内腔代表性 triangle 1201 仍为 spray_target=true、reason=target；应保留外表面目标。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "workpiece:eccentric_reducer",
+        "reviewed_at": "2026-12-05T13:22:01.589918+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "f15484f8c37f4d6407e81e00a628080795f3a90411cf95b3876169ebcdb35412",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.717089+00:00"
       }
-    ],
-    "seed_issues": [],
-    "interface_id": "workpiece:eccentric_reducer",
-    "reviewed_at": "2026-12-05T13:22:01.589918+00:00"
-  }
+    }
+  ]
 }

@@ -1,28 +1,41 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:connected_drums",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "d7d97683f7634655613d35384b7d6ab550615c4a52158acded583ca55a035964",
-    "source_commit": null,
+    "sha256": "6e3f95b271b2d146999ddd0eb848acf2487954b5b2bd5bfc2df753fe753132e6",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.716155+00:00"
+    "recorded_at": "2026-12-05T15:59:31.970829+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户人工审查指出 connected_drums 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "内腔代表性 triangle 638 仍为 spray_target=true、reason=target；应保留外表面目标。"
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户人工审查指出 connected_drums 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "内腔代表性 triangle 638 仍为 spray_target=true、reason=target；应保留外表面目标。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "workpiece:connected_drums",
+        "reviewed_at": "2026-12-05T13:22:01.586320+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "d7d97683f7634655613d35384b7d6ab550615c4a52158acded583ca55a035964",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.716155+00:00"
       }
-    ],
-    "seed_issues": [],
-    "interface_id": "workpiece:connected_drums",
-    "reviewed_at": "2026-12-05T13:22:01.586320+00:00"
-  }
+    }
+  ]
 }

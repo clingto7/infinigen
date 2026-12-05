@@ -1,26 +1,39 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:staggered_display_shelf",
-  "status": "ready",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
     "sha256": "f0216b3a5c3f306bb686c1745b07a386d59ad17be5a956907eb6092a6f133973",
-    "source_commit": "b4ec2575ec0f8a1965fc5520fbaf41a13d6dc8ab",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-20T14:50:58.009164+00:00"
+    "recorded_at": "2026-12-05T16:11:35.648759+00:00"
   },
-  "human_review": {
-    "status": "accepted",
-    "reviewer": "hqb",
-    "notes": "2026-11-20 用户复审更新后的 seed 0–9：夹层问题已解决，参数化描述可以通过。结论限于当前模型接口与所审查样本；轨迹另行审查。",
-    "field_issues": [],
-    "seed_issues": [],
-    "interface_id": "workpiece:staggered_display_shelf",
-    "reviewed_at": "2026-11-20T14:51:05.951928+00:00"
-  },
+  "human_review": null,
   "invalidation": {
-    "reason": "Removed redundant right-side shelf board that formed an uncoatable narrow gap with the full-width lower board; previous model evidence is stale.",
-    "recorded_at": "2026-11-20T14:05:11.959731+00:00"
-  }
+    "reason": "New 66-interface human review round with regenerated samples",
+    "recorded_at": "2026-12-05T16:11:35.648291+00:00"
+  },
+  "review_history": [
+    {
+      "human_review": {
+        "status": "accepted",
+        "reviewer": "hqb",
+        "notes": "2026-11-20 用户复审更新后的 seed 0–9：夹层问题已解决，参数化描述可以通过。结论限于当前模型接口与所审查样本；轨迹另行审查。",
+        "field_issues": [],
+        "seed_issues": [],
+        "interface_id": "workpiece:staggered_display_shelf",
+        "reviewed_at": "2026-11-20T14:51:05.951928+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "f0216b3a5c3f306bb686c1745b07a386d59ad17be5a956907eb6092a6f133973",
+        "source_commit": "b4ec2575ec0f8a1965fc5520fbaf41a13d6dc8ab",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-20T14:50:58.009164+00:00"
+      }
+    }
+  ]
 }

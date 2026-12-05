@@ -1,28 +1,41 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:cross_pipe",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "ec56c953e6771cf7be4f9fb793b78b210bb874d2a88f31b9bb611eb09855de77",
-    "source_commit": null,
+    "sha256": "580cc6ecb940642bfa3eacd7d406b3fcb1c69072c878e3891519fa9c84ceec29",
+    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.716581+00:00"
+    "recorded_at": "2026-12-05T15:59:31.979952+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-05 用户人工审查指出 cross_pipe 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "内腔代表性 triangle 820 仍为 spray_target=true、reason=target；应保留外表面目标。"
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-05 用户人工审查指出 cross_pipe 的中空腔体/孔壁不属于喷涂目标。review-66-seeds10-88d56e72 的 seed 0–9 均将所有三角面标为目标。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "内腔代表性 triangle 820 仍为 spray_target=true、reason=target；应保留外表面目标。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "workpiece:cross_pipe",
+        "reviewed_at": "2026-12-05T13:22:01.587292+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "ec56c953e6771cf7be4f9fb793b78b210bb874d2a88f31b9bb611eb09855de77",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.716581+00:00"
       }
-    ],
-    "seed_issues": [],
-    "interface_id": "workpiece:cross_pipe",
-    "reviewed_at": "2026-12-05T13:22:01.587292+00:00"
-  }
+    }
+  ]
 }
