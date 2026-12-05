@@ -1,30 +1,16 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:sideboard",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "ea7aecd3028378bda391952bcc51bb9578c6bbd3f17be6f1f888035885642cce",
-    "source_commit": null,
+    "sha256": "04145585c6cc2ae6a984cc96854b913b9101028352cf5b7577a7e7b6b1df4890",
+    "source_commit": "919ba5a1",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-23T15:48:39.458837+00:00"
+    "recorded_at": "2026-12-05T06:17:33.262491+00:00"
   },
-  "human_review": {
-    "interface_id": "workpiece:sideboard",
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "reviewed_at": "2026-12-05T04:33:14.296810+00:00",
-    "notes": "2026-12-05 用户确认：封闭柜门和关死抽屉内部不属于当前喷涂任务；柜体外背面及其他外露面不在本轮修改范围。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "seed 0: 关闭的门柜内壁与抽屉盒内部仍为 spray_target=True；抽屉盒被归入 drawer_front，柜内 carcass/shelf/back_panel 也整体为目标。保持门和抽屉外正面目标，排除封闭空间内部面。"
-      }
-    ],
-    "seed_issues": []
-  },
+  "human_review": null,
   "review_history": [
     {
       "human_review": {
@@ -35,6 +21,31 @@
         "seed_issues": [],
         "interface_id": "workpiece:sideboard",
         "reviewed_at": "2026-11-23T15:48:39.458986+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "ea7aecd3028378bda391952bcc51bb9578c6bbd3f17be6f1f888035885642cce",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-23T15:48:39.458837+00:00"
+      }
+    },
+    {
+      "human_review": {
+        "interface_id": "workpiece:sideboard",
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "reviewed_at": "2026-12-05T04:33:14.296810+00:00",
+        "notes": "2026-12-05 用户确认：封闭柜门和关死抽屉内部不属于当前喷涂任务；柜体外背面及其他外露面不在本轮修改范围。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "seed 0: 关闭的门柜内壁与抽屉盒内部仍为 spray_target=True；抽屉盒被归入 drawer_front，柜内 carcass/shelf/back_panel 也整体为目标。保持门和抽屉外正面目标，排除封闭空间内部面。"
+          }
+        ],
+        "seed_issues": []
       },
       "machine_gate": {
         "status": "passed",

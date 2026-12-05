@@ -1,28 +1,41 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:storage_chest",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "5046633fb3a09d2fc5b6ef3eca6ddaed01b0cee69cc54a93238d5df31937f519",
-    "source_commit": null,
+    "sha256": "3639c7ef332bba3861a07110895a33f95cba270bc65fcac9c5c96045be7a22e7",
+    "source_commit": "919ba5a1",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.720595+00:00"
+    "recorded_at": "2026-12-05T06:17:33.268089+00:00"
   },
-  "human_review": {
-    "interface_id": "workpiece:storage_chest",
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "reviewed_at": "2026-12-05T04:50:22.788259+00:00",
-    "notes": "2026-12-05 用户确认固定闭合姿态下，封闭空间内部面不应作为喷涂目标；柜体外背面和其余外露面保持原策略。旧 review root: /sfs/hqb/review-roots/review-66-seeds10-f636f3cd。",
-    "field_issues": [
-      {
-        "seed": 0,
-        "field": "spray_target",
-        "note": "旧 seed 0 的关闭门/抽屉或带盖腔体没有逐面排除内部；原始部件中相关面整体 spray_target=True。按固定闭合姿态重新标注，并保留外露面。"
+  "human_review": null,
+  "review_history": [
+    {
+      "human_review": {
+        "interface_id": "workpiece:storage_chest",
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "reviewed_at": "2026-12-05T04:50:22.788259+00:00",
+        "notes": "2026-12-05 用户确认固定闭合姿态下，封闭空间内部面不应作为喷涂目标；柜体外背面和其余外露面保持原策略。旧 review root: /sfs/hqb/review-roots/review-66-seeds10-f636f3cd。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "旧 seed 0 的关闭门/抽屉或带盖腔体没有逐面排除内部；原始部件中相关面整体 spray_target=True。按固定闭合姿态重新标注，并保留外露面。"
+          }
+        ],
+        "seed_issues": []
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "5046633fb3a09d2fc5b6ef3eca6ddaed01b0cee69cc54a93238d5df31937f519",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-15T12:31:56.720595+00:00"
       }
-    ],
-    "seed_issues": []
-  }
+    }
+  ]
 }
