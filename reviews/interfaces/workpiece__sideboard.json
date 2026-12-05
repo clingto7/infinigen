@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:sideboard",
-  "status": "ready",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "ea7aecd3028378bda391952bcc51bb9578c6bbd3f17be6f1f888035885642cce",
@@ -11,12 +11,39 @@
     "recorded_at": "2026-11-23T15:48:39.458837+00:00"
   },
   "human_review": {
-    "status": "accepted",
-    "reviewer": "hqb",
-    "notes": "2026-11-23 人工审查通过：10 seed 几何、逐面字段与参数化叠层复查无问题；把手为部件策略排除（非喷涂目标），玻璃为材料排除；机器证据 /sfs/hqb/parametric-evidence/furniture12-20seed-eff0fe3d（20 seed 门禁+捕获不变性）。",
-    "field_issues": [],
-    "seed_issues": [],
     "interface_id": "workpiece:sideboard",
-    "reviewed_at": "2026-11-23T15:48:39.458986+00:00"
-  }
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "reviewed_at": "2026-12-05T04:33:14.296810+00:00",
+    "notes": "2026-12-05 用户确认：封闭柜门和关死抽屉内部不属于当前喷涂任务；柜体外背面及其他外露面不在本轮修改范围。",
+    "field_issues": [
+      {
+        "seed": 0,
+        "field": "spray_target",
+        "note": "seed 0: 关闭的门柜内壁与抽屉盒内部仍为 spray_target=True；抽屉盒被归入 drawer_front，柜内 carcass/shelf/back_panel 也整体为目标。保持门和抽屉外正面目标，排除封闭空间内部面。"
+      }
+    ],
+    "seed_issues": []
+  },
+  "review_history": [
+    {
+      "human_review": {
+        "status": "accepted",
+        "reviewer": "hqb",
+        "notes": "2026-11-23 人工审查通过：10 seed 几何、逐面字段与参数化叠层复查无问题；把手为部件策略排除（非喷涂目标），玻璃为材料排除；机器证据 /sfs/hqb/parametric-evidence/furniture12-20seed-eff0fe3d（20 seed 门禁+捕获不变性）。",
+        "field_issues": [],
+        "seed_issues": [],
+        "interface_id": "workpiece:sideboard",
+        "reviewed_at": "2026-11-23T15:48:39.458986+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "ea7aecd3028378bda391952bcc51bb9578c6bbd3f17be6f1f888035885642cce",
+        "source_commit": null,
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-11-23T15:48:39.458837+00:00"
+      }
+    }
+  ]
 }

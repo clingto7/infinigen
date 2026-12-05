@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "spraybot:storage_drawer_cabinet",
-  "status": "awaiting_review",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "85690e9cff4ec4dd2eb45211e61781cea2d023fb47479b64df81bb0cf086e61e",
@@ -10,5 +10,19 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-11-15T12:31:56.714560+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "interface_id": "spraybot:storage_drawer_cabinet",
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "reviewed_at": "2026-12-05T04:33:14.297286+00:00",
+    "notes": "2026-12-05 用户确认：封闭柜门和关死抽屉内部不属于当前喷涂任务；柜体外背面及其他外露面不在本轮修改范围。",
+    "field_issues": [
+      {
+        "seed": 0,
+        "field": "spray_target",
+        "note": "seed 0: 关死的抽屉 934 个三角面全部为 spray_target=True，关闭柜门后的内壁仍为目标；旧入口把抽屉统一标为 drawer，未区分可喷外正面与封闭内部。"
+      }
+    ],
+    "seed_issues": []
+  }
 }
