@@ -76,6 +76,7 @@ REMOTE_STORAGE_PARTS = {
     6: "handle",
     7: "drawer_front",
     8: "leg_base",
+    9: "drawer_box",
 }
 
 
@@ -114,6 +115,16 @@ def write_spray_target(obj: pf.MeshObject) -> None:
     parts = pf.ops.attr.read_attribute(obj, "spray_part", domain="FACE")
     excluded = [part_id(name) for name in NON_TARGET_PARTS]
     target = ~np.isin(parts, excluded)
+    # Closed assemblies mark individual interior faces before joining parts.
+    # Keep that explicit task policy when assigning the final semantic mask.
+    prior_reason = obj.item().data.attributes.get("spray_target_reason")
+    internal = np.zeros(len(parts), dtype=bool)
+    if prior_reason is not None and prior_reason.domain == "FACE" and len(prior_reason.data) == len(parts):
+        internal = np.asarray(
+            pf.ops.attr.read_attribute(obj, "spray_target_reason", domain="FACE"),
+            dtype=np.int32,
+        ) == SPRAY_TARGET_REASON_IDS["internal_cavity"]
+    target[internal] = False
     pf.ops.attr.write_attribute(
         obj, target, "spray_target", domain="FACE", overwrite=True
     )
@@ -124,6 +135,7 @@ def write_spray_target(obj: pf.MeshObject) -> None:
     reasons[np.isin(parts, [part_id("handle"), part_id("drawer_box")])] = (
         SPRAY_TARGET_REASON_IDS["component_policy"]
     )
+    reasons[internal] = SPRAY_TARGET_REASON_IDS["internal_cavity"]
     pf.ops.attr.write_attribute(
         obj, reasons, "spray_target_reason", domain="FACE", overwrite=True
     )
@@ -201,6 +213,39 @@ def exclude_spray_target_faces(
     pf.ops.attr.write_attribute(
         obj, reasons, "spray_target_reason", domain="FACE", overwrite=True
     )
+
+
+def exclude_closed_door_rears(
+    obj: pf.MeshObject, dimensions: tuple[float, float, float] | None = None
+) -> None:
+    """Exclude closed door rears and, if backed, the sealed cabinet interior.
+
+    ``dimensions`` are the carcass depth, width and height in its local frame.
+    An open-backed cabinet keeps its internal boards as targets.
+    """
+    mesh = obj.item().data
+    parts = np.asarray(
+        pf.ops.attr.read_attribute(obj, "spray_part", domain="FACE"), dtype=np.int32
+    )
+    inward = np.asarray([face.normal.x < -0.25 for face in mesh.polygons], dtype=bool)
+    door = np.isin(parts, [part_id("door_frame"), part_id("door_panel")])
+    cavity = np.zeros(len(parts), dtype=bool)
+    if dimensions is not None and np.any(parts == part_id("back_panel")):
+        depth, width, height = dimensions
+        world = obj.item().matrix_world
+        centers = np.asarray([(world @ face.center)[:] for face in mesh.polygons], dtype=float)
+        normals = np.asarray([face.normal[:] for face in mesh.polygons], dtype=float)
+        back_inner = (parts == part_id("back_panel")) & (normals[:, 0] > 0.75)
+        rear_cutoff = float(np.min(centers[back_inner, 0])) * 0.5 if np.any(back_inner) else 0.0
+        epsilon = 2e-4
+        cavity = (
+            np.isin(parts, [part_id(name) for name in ("carcass", "back_panel", "shelf", "frame")])
+            & (centers[:, 0] > epsilon) & (centers[:, 0] < depth - epsilon)
+            & ((normals[:, 0] > -0.75) | (centers[:, 0] > rear_cutoff))
+            & (centers[:, 1] > epsilon) & (centers[:, 1] < width - epsilon)
+            & (centers[:, 2] > epsilon) & (centers[:, 2] < height - epsilon)
+        )
+    exclude_spray_target_faces(obj, (door & inward) | cavity)
 
 
 def write_geometry_accessibility(

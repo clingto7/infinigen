@@ -63,6 +63,20 @@ it is never inferred from `geometry_accessible`. For example, internal walls in
 Their `geometry_accessible` value can still be true because the bores open to the
 exterior; no usable passage-width value is currently supplied.
 
+For a cabinet generated with its door or drawer fixed closed, the door's inward
+face and the closed drawer box are outside the coating task. Cell walls are
+excluded when a back panel and closed front enclose them. The door or drawer
+front, exposed cabinet edges, and exterior back remain governed by their
+ordinary exterior target policy. This decision uses the constructor's closed
+pose and dimensions, not the voxel connectivity field. It does not change
+open-backed or open-front cell walls into non-targets.
+The exported-artifact check in `scripts/spraybot_closed_cavity_gate.py` is
+applied to affected cabinet interfaces during the 20-seed regression. It
+checks inward door/drawer faces, drawer boxes, inner and outer back faces,
+and reason/target consistency where the part legend identifies those parts.
+It assumes an axis-aligned +X front and does not infer whether a narrow gap
+is traversable; ambiguous openness remains for visual review.
+
 ## Existing Spraybot precedents
 
 The ordinary Infinigen chair consumes per-face semantic labels plus generation-time

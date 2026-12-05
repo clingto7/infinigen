@@ -174,6 +174,7 @@ LEGACY_LEGENDS: dict[str, dict[int, str]] = {
         5: "door_panel",
         6: "door_handle",
         7: "drawer",
+        9: "drawer_box",
     },
     "storage_shelf_on_base": {
         0: "outer_frame",
@@ -455,7 +456,7 @@ def _storage_composite_cabinet(rng: pf.RNG):
         [
             (_drawer_cabinet, {
                 0: "outer_frame", 1: "back_panel", 2: "horizontal_divider",
-                3: "vertical_divider", 7: "drawer",
+                3: "vertical_divider", 7: "drawer", 9: "drawer_box",
             }),
             (_wide_door_cabinet, LEGACY_LEGENDS["wide_door_cabinet"]),
         ],
@@ -640,7 +641,7 @@ LEGENDS.update(
         "storage_composite_cabinet": {
             0: "outer_frame", 1: "back_panel", 2: "horizontal_divider",
             3: "vertical_divider", 4: "door_frame", 5: "door_panel",
-            6: "door_handle", 7: "drawer",
+            6: "door_handle", 7: "drawer", 9: "drawer_box",
         },
         "storage_coffee_table": {
             0: "outer_frame", 1: "back_panel", 2: "horizontal_divider",

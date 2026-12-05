@@ -24,6 +24,7 @@ from infinigen2.shaders.functionality_lists import (
     glass_material_rand,
 )
 from infinigen2.util import mesh as mesh_util
+from infinigen2.util import spray
 from infinigen2.workpieces.parametric_capture import active_capture
 
 __all__ = [
@@ -116,7 +117,8 @@ def _storage_drawers_rand(
         frame_widths=(side, side, row, row),
         opening_fraction=0,
         handle=handle,
-        capture_part_legend={0: 'drawer_front', 1: 'drawer_front'},
+        spray_tags=spray_tags,
+        capture_part_legend={0: 'drawer_box', 1: 'drawer_front'},
     ).mesh
     copies = [drawers.clone() for _ in slots[1:]]
     capture = active_capture()
@@ -124,9 +126,16 @@ def _storage_drawers_rand(
         for copy in copies:
             capture.duplicate(copy)
     if spray_tags:
+        source_parts = np.asarray(
+            pf.ops.attr.read_attribute(drawers, "spray_part", domain="FACE"),
+            dtype=np.int32,
+        )
+        # Retain the constructor's box/front/handle split. The front stays a
+        # paint target; the box is inside the closed cabinet.
+        local_parts = np.choose(source_parts, [9, 7, 6]).astype(np.int32)
         pf.ops.attr.write_attribute(
             drawers,
-            np.full(len(drawers.item().data.polygons), 7, dtype=np.int32),
+            local_parts,
             "spray_part",
             domain="FACE",
             overwrite=True,
@@ -137,7 +146,7 @@ def _storage_drawers_rand(
         if spray_tags:
             pf.ops.attr.write_attribute(
                 copy,
-                np.full(len(copy.item().data.polygons), 7, dtype=np.int32),
+                local_parts,
                 "spray_part",
                 domain="FACE",
                 overwrite=True,
@@ -705,6 +714,58 @@ def _storage_doors_rand(
     return door_fn(rng_door, dimensions=dimensions, material=material, handle=handle).mesh
 
 
+def _exclude_closed_storage_faces(
+    obj: pf.MeshObject,
+    dimensions: pf.Vector,
+    back_width: float,
+    front_style: str,
+    carcass_depth: float,
+) -> None:
+    """Apply the fixed closed-front coating task using constructor dimensions.
+
+    The exterior back, sides, top, and front edges remain targets. A cabinet
+    without a back is open from that side, so its cell walls remain targets.
+    """
+    mesh = obj.item().data
+    world = obj.item().matrix_world
+    centers = np.asarray([(world @ face.center)[:] for face in mesh.polygons], dtype=float)
+    normals = np.asarray([face.normal[:] for face in mesh.polygons], dtype=float)
+    parts = np.asarray(
+        pf.ops.attr.read_attribute(obj, "spray_part", domain="FACE"), dtype=np.int32
+    )
+    epsilon = 2e-4
+    # The door's inward side is hidden by the fixed closed pose, whether or
+    # not the carcass happens to have a back panel.
+    door_rear = (
+        (front_style == "door")
+        & np.isin(parts, [4, 5])
+        & (normals[:, 0] < -0.25)
+    )
+    # Cell boards are excluded only when the back and closed front bound a
+    # cavity. Strict exterior bounds protect the outer back and other faces.
+    inside_cell = (
+        (back_width > epsilon)
+        & np.isin(parts, [0, 1, 2, 3])
+        & (centers[:, 0] > epsilon)
+        & ((normals[:, 0] > -0.75) | (centers[:, 0] > back_width * 0.5))
+        & (centers[:, 0] < carcass_depth - epsilon)
+        & (centers[:, 1] > epsilon)
+        & (centers[:, 1] < dimensions.y - epsilon)
+        & (centers[:, 2] > epsilon)
+        & (centers[:, 2] < dimensions.z - epsilon)
+    )
+    # Closed drawer front panels retain their outside face and exposed edge.
+    drawer_rear = (
+        (front_style == "drawer")
+        & (parts == 7)
+        & (normals[:, 0] < -0.25)
+    )
+    spray.ensure_spray_target_reason(obj)
+    spray.exclude_spray_target_faces(obj, door_rear | inside_cell | drawer_rear)
+    if front_style == "drawer":
+        spray.exclude_spray_target_faces(obj, parts == 9, reason="component_policy")
+
+
 def storage_composite_rand(
     rng: pf.RNG,
     dimensions: pf.Vector | None = None,
@@ -794,11 +855,14 @@ def storage_composite_rand(
         front_fn = door_front
     elif front_style == "open":
         front_fn = open_front
-    elif front_style is None and not spray_tags:
+    elif front_style is None:
         front_fn = pf.control.choice(
             rng_choice,
             [(open_front, 1.0), (drawer_front, 3.0), (door_front, 2.0)],
         )
+        front_style = {
+            open_front: "open", drawer_front: "drawer", door_front: "door"
+        }[front_fn]
     else:
         raise ValueError(f"front_style is required for tagged storage: {front_style}")
     front = front_fn(rng_front)
@@ -814,6 +878,9 @@ def storage_composite_rand(
         pf.ops.object.join(carcass, front)
     if spray_tags:
         pf.ops.attr.write_attribute(carcass, True, "spray_target", domain="FACE", overwrite=True)
+        _exclude_closed_storage_faces(
+            carcass, params.dimensions, params.back_width, front_style, carcass_depth
+        )
     return StorageResult(mesh=carcass)
 
 
@@ -1340,6 +1407,9 @@ def storage_cabinet_with_door_rand(
         pf.ops.attr.write_attribute(
             carcass_result.mesh, True, "spray_target", domain="FACE", overwrite=True
         )
+        _exclude_closed_storage_faces(
+            carcass_result.mesh, dimensions, 0.02, "door", shelf_dimensions.x
+        )
     return StorageResult(mesh=carcass_result.mesh)
 
 
@@ -1518,10 +1588,8 @@ def storage_drawer_door_rand(
         spray_tags=spray_tags,
     )
     pf.ops.object.join(top, drawers)
+    if spray_tags:
+        _exclude_closed_storage_faces(top, top_dimensions, back, "drawer", top_dimensions.x)
     pf.ops.object.set_transform(top, location=(0.0, 0.0, door_height))
     pf.ops.object.join(cabinet, top)
-    if spray_tags:
-        pf.ops.attr.write_attribute(
-            cabinet, True, "spray_target", domain="FACE", overwrite=True
-        )
     return StorageResult(mesh=cabinet)

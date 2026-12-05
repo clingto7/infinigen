@@ -112,6 +112,7 @@ def _bed_base_rand(
             row_divider_width=0.025,
             col_divider_width=0.02,
             back_width=0.02,
+            spray_tags=spray_tags,
         ).mesh
         pf.ops.object.set_transform(first, location=(-depth * 0.5, -length * 0.5, 0))
         pf.ops.mesh.transform_apply(first, location=True, rotation=False, scale=False)
@@ -258,8 +259,8 @@ def bed_rand(
     base_style: str | None = None,
 ) -> BedResult:
     """With `spray_tags`: the base is pinned to legs, boards to solid, and the
-    footboard removed, so the legend is 0=bed_frame_assembly, 1=mattress; every
-    face is a spray target."""
+    footboard removed, so the legend is 0=bed_frame_assembly, 1=mattress.
+    Closed storage-base interior faces and the mattress are excluded."""
     (
         r_size,
         r_thick,
@@ -423,8 +424,14 @@ def bed_rand(
             domain="FACE",
             overwrite=True,
         )
+        reason_attr = result.mesh.item().data.attributes.get("spray_target_reason")
+        closed_base = np.zeros(len(result.mesh.item().data.polygons), dtype=bool)
+        if reason_attr is not None and reason_attr.domain == "FACE":
+            closed_base = np.asarray(
+                [face.value in (2, 3) for face in reason_attr.data], dtype=bool
+            )
         pf.ops.attr.write_attribute(
-            result.mesh, True, "spray_target", domain="FACE", overwrite=True
+            result.mesh, ~closed_base, "spray_target", domain="FACE", overwrite=True
         )
         # A storage base may contain window-leaf doors. Their glass is carried
         # through the join but remains outside the paintable frame.

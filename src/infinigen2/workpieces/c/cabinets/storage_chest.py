@@ -4,7 +4,10 @@
 有没有矮脚是构型。盖板比箱口略大，盖在箱体上。
 """
 
+import numpy as np
 import procfunc as pf
+
+from infinigen2.util import spray
 
 from infinigen2.workpieces.c.cabinets.parts import (
     Category,
@@ -36,7 +39,24 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         (-0.015, -0.015, lift + height),
         material, "top",
     ))
-    return join_tagged(parts)
+    mesh = join_tagged(parts)
+    polygons = mesh.item().data.polygons
+    world = mesh.item().matrix_world
+    centers = np.asarray([(world @ face.center)[:] for face in polygons], dtype=float)
+    inward = (
+        (centers[:, 0] > 2e-4) & (centers[:, 0] < depth - 2e-4)
+        & (centers[:, 1] > 2e-4) & (centers[:, 1] < width - 2e-4)
+        & (centers[:, 2] > lift + 2e-4)
+        & (centers[:, 2] < lift + height - 2e-4)
+    )
+    parts = np.asarray(
+        pf.ops.attr.read_attribute(mesh, "spray_part", domain="FACE"), dtype=np.int32
+    )
+    lid_inside = (parts == spray.part_id("top")) & np.asarray(
+        [face.normal.z < -0.25 for face in polygons], dtype=bool
+    ) & (centers[:, 0] > 2e-4) & (centers[:, 0] < depth - 2e-4) & (centers[:, 1] > 2e-4) & (centers[:, 1] < width - 2e-4)
+    spray.exclude_spray_target_faces(mesh, inward | lid_inside)
+    return mesh
 
 
 register(Category(

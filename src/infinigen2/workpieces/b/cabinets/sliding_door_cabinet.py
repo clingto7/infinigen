@@ -56,7 +56,9 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         height,
         (carcass_depth + door_t + gap, width - leaf_w, 0.0),
     )
-    return assemble.join_tagged([carcass, left, right])
+    mesh = assemble.join_tagged([carcass, left, right])
+    spray.exclude_closed_door_rears(mesh, (carcass_depth, width, height))
+    return mesh
 
 
 register(

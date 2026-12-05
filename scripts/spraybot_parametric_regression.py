@@ -40,6 +40,7 @@ def main():
         from spraybot_mass_worker import write_episode, existing_seeds
         from spraybot_parametric_gate import gate
         from spraybot_parametric_compare_uncaptured import compare
+        from spraybot_closed_cavity_gate import check_batch
         category = args.one.split(':', 1)[1]
         batch = args.output / args.one
         batch.mkdir(exist_ok=True)
@@ -50,6 +51,18 @@ def main():
             print(json.dumps({'generator': args.one, 'generated_seed': seed}), flush=True)
         result = {'geometry_gate': gate(batch, args.count),
                   'capture_invariance': compare(batch, args.count)}
+        if args.one in {
+            'workpiece:sideboard', 'workpiece:corner_cabinet',
+            'workpiece:wall_cabinet', 'workpiece:tv_stand',
+            'workpiece:nightstand', 'workpiece:bookcase_with_doors',
+            'workpiece:kitchen_island', 'workpiece:wardrobe',
+            'workpiece:sliding_door_cabinet', 'workpiece:storage_chest',
+            'workpiece:legged_cabinet', 'workpiece:storage_bench',
+            'workpiece:dressing_table', 'spraybot:storage_cabinet_single_door',
+            'spraybot:storage_drawer_cabinet', 'spraybot:storage_composite_cabinet',
+            'spraybot:storage_bed',
+        }:
+            result['closed_cavity_policy'] = check_batch(batch, args.count)
         (batch / 'machine-check.json').write_text(json.dumps(result, indent=2) + '\n')
         return
     from spraybot_parametric_readiness import load

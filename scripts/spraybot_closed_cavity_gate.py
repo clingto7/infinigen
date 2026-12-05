@@ -1,0 +1,75 @@
+"""Conservative checks for the fixed closed-cabinet spray task.
+
+Reads the exported OBJ, per-face attributes and structure legend. The check is
+limited to axis-aligned cabinet fronts whose outward direction is +X. It does
+not infer nozzle reach or decide whether a gap makes a cavity open.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def check_episode(episode: Path) -> dict:
+    metadata = json.loads((episode / "metadata.json").read_text())
+    structure = json.loads((episode / "structure.json").read_text())
+    legend = {int(key): value for key, value in structure["part_legend"].items()}
+    with np.load(episode / "face_attributes.npz") as fields:
+        target = fields["spray_target"].astype(bool)
+        reason = fields["spray_target_reason"].astype(int)
+        parts = fields["spray_part"].astype(int)
+    vertices, triangles = [], []
+    with (episode / metadata["model_file"]).open() as stream:
+        for line in stream:
+            if line.startswith("v "):
+                vertices.append([float(value) for value in line.split()[1:4]])
+            elif line.startswith("f "):
+                triangles.append([int(value.split("/")[0]) - 1 for value in line.split()[1:4]])
+    vertices = np.asarray(vertices, dtype=float)
+    triangles = np.asarray(triangles, dtype=int)
+    if len(triangles) != len(target):
+        raise ValueError("OBJ and per-face field lengths differ")
+    points = vertices[triangles]
+    centers = points.mean(axis=1)
+    normals = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
+
+    def named(*names: str) -> np.ndarray:
+        return np.isin(parts, [key for key, value in legend.items() if value in names])
+
+    errors = []
+    if np.any((reason == 3) & target):
+        errors.append("internal_cavity reason still targets a face")
+    if np.any(named("drawer_box") & target):
+        errors.append("closed drawer box still targets a face")
+    if np.any(named("door_frame", "door_panel") & (normals[:, 0] < -0.75) & target):
+        errors.append("closed door rear still targets a face")
+    if np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
+        errors.append("closed drawer front rear still targets a face")
+    back = named("back_panel")
+    if np.any(back):
+        rear_x = centers[back, 0].min()
+        outer_back = back & (normals[:, 0] < -0.75) & (np.abs(centers[:, 0] - rear_x) < 0.5)
+        if np.any(outer_back & ~target):
+            errors.append("exterior cabinet back lost a target face")
+        closed_front = np.any(named("door_frame", "door_panel", "drawer_front", "drawer", "drawer_box"))
+        if closed_front and np.any(back & (normals[:, 0] > 0.75) & target):
+            errors.append("closed cabinet inner back still targets a face")
+    if errors:
+        raise ValueError(f"{metadata['generator']} seed {metadata['seed']}: {'; '.join(errors)}")
+    return {"generator": metadata["generator"], "seed": metadata["seed"],
+            "closed_cavity_faces": int(np.count_nonzero(reason == 3)),
+            "outer_back_faces": int(np.count_nonzero(back))}
+
+
+def check_batch(batch: Path, minimum_seeds: int = 20) -> dict:
+    episodes = sorted(path.parent for path in batch.glob("episode_*/metadata.json"))
+    if len(episodes) < minimum_seeds:
+        raise ValueError(f"need {minimum_seeds} episodes; found {len(episodes)}")
+    rows = [check_episode(episode) for episode in episodes]
+    return {"status": "closed_cavity_policy_passed", "episodes": len(rows),
+            "closed_cavity_faces": sum(row["closed_cavity_faces"] for row in rows),
+            "seeds": [row["seed"] for row in rows]}

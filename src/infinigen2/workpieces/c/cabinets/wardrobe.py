@@ -6,6 +6,7 @@
 
 import procfunc as pf
 
+from infinigen2.util import spray
 from infinigen2.workpieces.assemble import open_bay
 from infinigen2.workpieces.c.cabinets.parts import (
     Category,
@@ -52,7 +53,9 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             door_rng, 0.022, leaf_w, door_h,
             (depth, gap + index * (leaf_w + gap), 0.015),
         ))
-    return join_tagged(parts)
+    mesh = join_tagged(parts)
+    spray.exclude_closed_door_rears(mesh, (depth, width, height))
+    return mesh
 
 
 register(Category(
