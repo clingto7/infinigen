@@ -19,9 +19,9 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     n_y = int(pf.control.choice(rng_count, [(2, 1.0), (3, 1.0)]))
     n_z = int(pf.control.choice(rng_count, [(2, 1.0), (3, 1.0)]))
     base = assemble.fronted_bay(
-        rng_base, (depth, width, base_h), "door", n_spaces_y=1
+        rng_base, (depth, width, base_h), "door", n_spaces_y=1, back_width=0.02
     )
-    shelf = assemble.open_bay(rng_shelf, (depth, width, shelf_h), n_y, n_z)
+    shelf = assemble.open_bay(rng_shelf, (depth, width, shelf_h), n_y, n_z, back_width=0.02)
     return assemble.place_stack(base, shelf, base_h)
 
 

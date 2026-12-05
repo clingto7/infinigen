@@ -17,7 +17,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     width = pf.random.uniform(rng_size, 0.60, 1.00)
     height = pf.random.uniform(rng_size, 0.48, 0.72)
     cabinet = assemble.fronted_bay(
-        rng_body, (depth, width, height), "door", n_spaces_y=1, n_spaces_z=1
+        rng_body, (depth, width, height), "door", n_spaces_y=1, n_spaces_z=1, back_width=0.02
     )
     return assemble.join_tagged([cabinet])
 

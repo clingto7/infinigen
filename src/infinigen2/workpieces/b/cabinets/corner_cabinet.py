@@ -21,11 +21,11 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     return_depth = pf.random.uniform(rng_size, 0.35, 0.45)
     height = pf.random.uniform(rng_size, 0.72, 0.95)
     main = assemble.fronted_bay(
-        rng_main, (main_depth, main_width, height), "door", n_spaces_y=1
+        rng_main, (main_depth, main_width, height), "door", n_spaces_y=1, back_width=0.02
     )
     # local X is depth and becomes world +Y after a +90 degree yaw
     side = assemble.fronted_bay(
-        rng_return, (return_depth, return_length, height), "door", n_spaces_y=1
+        rng_return, (return_depth, return_length, height), "door", n_spaces_y=1, back_width=0.02
     )
     pf.ops.object.set_transform(
         side,

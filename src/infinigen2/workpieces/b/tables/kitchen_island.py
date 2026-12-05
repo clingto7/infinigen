@@ -26,6 +26,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             dimensions=pf.Vector((depth, width, height)),
             n_spaces_y=1,
             front_style=front,
+            back_width=0.02,
             spray_tags=True,
         ).mesh
         assemble.adopt_storage(cabinet)

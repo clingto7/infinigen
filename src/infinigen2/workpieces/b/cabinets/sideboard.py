@@ -18,10 +18,10 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     door_w = pf.random.uniform(rng_size, 0.55, 0.85)
     drawers_first = pf.control.choice(rng_order, [(True, 1.0), (False, 1.0)])
     drawers = assemble.fronted_bay(
-        rng_drawers, (depth, drawer_w, height), "drawer", n_spaces_y=1
+        rng_drawers, (depth, drawer_w, height), "drawer", n_spaces_y=1, back_width=0.02
     )
     doors = assemble.fronted_bay(
-        rng_doors, (depth, door_w, height), "door", n_spaces_y=1
+        rng_doors, (depth, door_w, height), "door", n_spaces_y=1, back_width=0.02
     )
     if drawers_first:
         return assemble.place_row([(drawers, drawer_w), (doors, door_w)])

@@ -13,6 +13,31 @@ from pathlib import Path
 import numpy as np
 
 
+REQUIRED_BACK_GENERATORS = {
+    "workpiece:tv_stand",
+    "workpiece:bookcase_with_doors",
+    "workpiece:corner_cabinet",
+    "workpiece:kitchen_island",
+    "workpiece:sideboard",
+    "spraybot:storage_drawer_cabinet",
+    "workpiece:sliding_door_cabinet",
+    "workpiece:wall_cabinet",
+    "workpiece:wardrobe",
+    "workpiece:storage_bench",
+    "workpiece:dressing_table",
+    "workpiece:nightstand",
+}
+
+BACK_COVERAGE = {
+    "workpiece:tv_stand": (1, 3), "workpiece:bookcase_with_doors": (1, 2),
+    "workpiece:corner_cabinet": (2, 0), "workpiece:kitchen_island": (1, 2),
+    "workpiece:sideboard": (1, 2), "spraybot:storage_drawer_cabinet": (2, 1),
+    "workpiece:sliding_door_cabinet": (1, 1), "workpiece:wall_cabinet": (1, 1),
+    "workpiece:wardrobe": (1, 1), "workpiece:storage_bench": (1, 1),
+    "workpiece:dressing_table": (1, 2), "workpiece:nightstand": (2, 1),
+}
+
+
 def check_episode(episode: Path) -> dict:
     metadata = json.loads((episode / "metadata.json").read_text())
     structure = json.loads((episode / "structure.json").read_text())
@@ -60,6 +85,39 @@ def check_episode(episode: Path) -> dict:
     if np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
         errors.append("closed drawer front rear still targets a face")
     back = named("back_panel")
+    generator = metadata["generator"]
+    if generator in REQUIRED_BACK_GENERATORS:
+        if not np.any(back):
+            errors.append("required pinned back_panel is missing")
+        else:
+            axis, bands = BACK_COVERAGE[generator]
+            if generator == "workpiece:corner_cabinet":
+                x_min, y_min = centers[:, 0].min(), centers[:, 1].min()
+                x_span = max(centers[:, 0].max() - x_min, 1e-6)
+                y_span = max(centers[:, 1].max() - y_min, 1e-6)
+                main_back = back & (normals[:, 0] < -0.75) & (
+                    centers[:, 0] <= x_min + 0.08 * x_span
+                )
+                return_back = back & (normals[:, 1] < -0.75) & (
+                    centers[:, 1] <= y_min + 0.08 * y_span
+                )
+                if not np.any(main_back):
+                    errors.append("main cabinet back coverage is missing")
+                if not np.any(return_back):
+                    errors.append("return cabinet back coverage is missing")
+            else:
+                lo, hi = centers[:, axis].min(), centers[:, axis].max()
+                occupied = sum(
+                    np.any(back & (centers[:, axis] >= lo + (hi - lo) * i / bands)
+                              & (centers[:, axis] <= lo + (hi - lo) * (i + 1) / bands))
+                    for i in range(bands)
+                )
+                if occupied < bands:
+                    errors.append(f"back_panel does not cover all {bands} structural regions")
+            if generator in {"workpiece:nightstand", "spraybot:storage_drawer_cabinet"}:
+                z = centers[back, 2]
+                if z.max() <= centers[:, 2].min() + 0.55 * (centers[:, 2].max() - centers[:, 2].min()):
+                    errors.append("upper storage section lacks a back_panel")
     if np.any(back):
         if metadata["generator"] == "workpiece:corner_cabinet":
             # The +Y return bay's -X back-panel edge is an interior edge.

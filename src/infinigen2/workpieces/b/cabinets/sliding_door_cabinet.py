@@ -47,7 +47,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     gap = 0.006
     carcass_depth = pf.random.uniform(rng_size, 0.32, 0.42)
     leaf_w = width * pf.random.uniform(rng_size, 0.56, 0.64)
-    carcass = assemble.open_bay(rng_carcass, (carcass_depth, width, height), n_spaces_y=2, n_spaces_z=2)
+    carcass = assemble.open_bay(rng_carcass, (carcass_depth, width, height), n_spaces_y=2, n_spaces_z=2, back_width=0.02)
     left = _leaf(rng_left, door_t, leaf_w, height, (carcass_depth, 0.0, 0.0))
     right = _leaf(
         rng_right,

@@ -26,7 +26,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     height = pf.random.uniform(rng_size, 1.85, 2.05)
     leaves = int(pf.control.choice(rng_size, [(1, 1.0), (2, 1.0)]))
     material = hard_material(rng_mat)
-    carcass = open_bay(rng_bay, (depth, width, height), n_spaces_y=1, n_spaces_z=1)
+    carcass = open_bay(rng_bay, (depth, width, height), n_spaces_y=1, n_spaces_z=1, back_width=0.02)
     shelf_z = height - 0.26
     # The shelf and the hanging rod reach into the side panels.  The sampled
     # carcass panels are 2-6 cm thick, so a 1.2 cm per-side shelf inset and
