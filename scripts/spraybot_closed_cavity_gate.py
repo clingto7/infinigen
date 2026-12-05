@@ -61,8 +61,16 @@ def check_episode(episode: Path) -> dict:
         errors.append("closed drawer front rear still targets a face")
     back = named("back_panel")
     if np.any(back):
-        rear_x = centers[back, 0].min()
-        outer_back = back & (normals[:, 0] < -0.75) & (np.abs(centers[:, 0] - rear_x) < 0.5)
+        if metadata["generator"] == "workpiece:corner_cabinet":
+            # The +Y return bay's -X back-panel edge is an interior edge.
+            # The true exterior backs lie on the two zero-coordinate planes.
+            outer_back = back & (
+                ((normals[:, 0] < -0.75) & (centers[:, 0] < 10.0))
+                | ((normals[:, 1] < -0.75) & (centers[:, 1] < 10.0))
+            )
+        else:
+            rear_x = centers[back, 0].min()
+            outer_back = back & (normals[:, 0] < -0.75) & (np.abs(centers[:, 0] - rear_x) < 0.5)
         if np.any(outer_back & ~target):
             errors.append("exterior cabinet back lost a target face")
         front = named("door_frame", "door_panel", "drawer_front", "drawer")

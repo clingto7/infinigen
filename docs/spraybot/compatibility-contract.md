@@ -77,6 +77,8 @@ and reason/target consistency where the part legend identifies those parts.
 It assumes an axis-aligned +X front for the direct rear-face assertion. The
 L-shaped corner cabinet instead requires evidence of excluded rear faces in
 both +X and +Y bays, because a visible side of its return door also faces -X.
+For that cabinet, exterior back faces are checked on the two zero-coordinate
+planes; the return bay's -X back-panel edge is an interior edge.
 The check does not infer whether a narrow gap is traversable; backs next to
 an open bay and ambiguous cavity boundaries remain for visual review.
 
