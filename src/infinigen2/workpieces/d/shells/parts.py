@@ -9,7 +9,9 @@ mesh, not in the object transform, because the probe reads local coordinates.
 import bmesh
 import bpy
 import mathutils
+import numpy as np
 import procfunc as pf
+from collections.abc import Callable
 
 from infinigen2.util import spray
 from infinigen2.workpieces.parametric_capture import active_capture
@@ -22,6 +24,7 @@ __all__ = [
     "box",
     "cut",
     "cylinder",
+    "exclude_inward_shell_faces",
     "finish",
     "flange_ring",
     "frustum",
@@ -185,7 +188,47 @@ def _weld(host: pf.MeshObject) -> None:
     pf.ops.modifier.weld(host, merge_threshold=1e-4, mode="CONNECTED")
 
 
-def cut(host: pf.MeshObject, cutter: pf.MeshObject, *, what: str = "difference") -> pf.MeshObject:
+def cut(
+    host: pf.MeshObject,
+    cutter: pf.MeshObject,
+    *,
+    what: str = "difference",
+    internal_cavity: bool = False,
+) -> pf.MeshObject:
+    name = "spray_target_reason"
+    if internal_cavity:
+        # Blender's Boolean modifier copies face attributes from the cutter to
+        # newly exposed faces. Keep earlier cavity marks on the host when a
+        # second bore intersects the first one.
+        if host.item().data.attributes.get(name) is None:
+            pf.ops.attr.write_attribute(
+                host,
+                np.zeros(len(host.item().data.polygons), dtype=np.int32),
+                name,
+                domain="FACE",
+            )
+        pf.ops.attr.write_attribute(
+            cutter,
+            np.full(
+                len(cutter.item().data.polygons),
+                spray.SPRAY_TARGET_REASON_IDS["internal_cavity"],
+                dtype=np.int32,
+            ),
+            name,
+            domain="FACE",
+            overwrite=True,
+        )
+    elif host.item().data.attributes.get(name) is not None:
+        # A later exterior opening (for example a side window) exposes a
+        # paintable cut edge. Give its operand an explicit zero reason so the
+        # Boolean cannot interpolate an earlier bore's cavity mark onto it.
+        pf.ops.attr.write_attribute(
+            cutter,
+            np.zeros(len(cutter.item().data.polygons), dtype=np.int32),
+            name,
+            domain="FACE",
+            overwrite=True,
+        )
     pf.ops.modifier.boolean_difference(host, cutter, fast=False, hole_tolerant=True)
     capture = active_capture()
     if capture is not None:
@@ -236,6 +279,31 @@ def finish(parts: list[pf.MeshObject]) -> pf.MeshObject:
         capture.solid_join(obj, refs)
     spray.write_spray_visibility(obj)
     return obj
+
+
+def exclude_inward_shell_faces(
+    obj: pf.MeshObject,
+    center_x_at_z: Callable[[float], float],
+    *,
+    z_min: float,
+    z_max: float,
+) -> None:
+    """Exclude the inward side of a solidified open loft and its port walls.
+
+    The loft is generated around an explicit centerline. Its outside and the
+    annular flange faces point away from the centerline or axially; only the
+    inner side has a strong inward radial normal. Run after ``finish`` so the
+    final face fields exist, and before ``rest_on_ground`` changes the pose.
+    """
+    mesh = obj.item().data
+    centers = np.asarray([face.center[:] for face in mesh.polygons], dtype=float)
+    normals = np.asarray([face.normal[:] for face in mesh.polygons], dtype=float)
+    radial = centers[:, :2].copy()
+    radial[:, 0] -= np.asarray([center_x_at_z(z) for z in centers[:, 2]])
+    lengths = np.linalg.norm(radial, axis=1)
+    inward = np.einsum("ij,ij->i", normals[:, :2], radial) < -0.5 * lengths
+    cavity = (lengths > 1e-6) & (centers[:, 2] >= z_min) & (centers[:, 2] <= z_max) & inward
+    spray.exclude_spray_target_faces(obj, cavity)
 
 
 def pose(

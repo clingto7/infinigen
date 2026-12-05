@@ -11,6 +11,7 @@ import procfunc as pf
 
 from infinigen2.workpieces.d.shells.parts import (
     Category,
+    exclude_inward_shell_faces,
     finish,
     flange_ring,
     hard_material,
@@ -89,11 +90,18 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         flange_t,
         (ecc, 0.0, length - flange_t * 0.35),
     )
-    return rest_on_ground(finish([
+    result = finish([
         tag(shell, material, "shell"),
         tag(bottom, material, "flange"),
         tag(top, material, "flange"),
-    ]))
+    ])
+    exclude_inward_shell_faces(
+        result,
+        lambda z: ecc * (z / length) + bend * math.sin(math.pi * z / length),
+        z_min=-flange_t,
+        z_max=length + flange_t,
+    )
+    return rest_on_ground(result)
 
 
 register(Category(

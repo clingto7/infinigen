@@ -73,7 +73,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     cut(
         shell,
         _arc_tube(path_r, -extra, bend + 2.0 * extra, inner_r, resolution=36, profile=28),
-        what="elbow bore",
+        what="elbow bore", internal_cavity=True,
     )
 
     material = hard_material(rng_mat)
