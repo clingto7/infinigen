@@ -4,11 +4,11 @@
   "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "0c16a1cdd8ca9cf3563862c3fdfc046ec1ebb60424095fc15ae05038b9fd0b50",
-    "source_commit": "4bc57193f78429dff8c6e4b1409deac39f7fa693",
+    "sha256": "1b711d9225a02452d81dd3406478978ca19cffec8699cf520a2f42c0f7580055",
+    "source_commit": "5c6e835cda99fb4677d6511185c956cf880ea619",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-12-05T15:59:31.977351+00:00"
+    "recorded_at": "2026-12-06T03:22:12.921018+00:00"
   },
   "human_review": null,
   "review_history": [

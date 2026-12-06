@@ -1,29 +1,16 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:louvered_cabinet",
-  "status": "needs_fix",
+  "status": "awaiting_review",
   "machine_gate": {
     "status": "passed",
-    "sha256": "b698a11a1ab44c23d82e698b8e6bd2ebc160535bd0a41fdea84d2b83682e41e9",
-    "source_commit": "30543bc2135b3bad8bc6e78f7a2db0206c77ade5",
+    "sha256": "0772536782edf9fbfccf7863a0aaf55e76dfb9735b7bb18054cde5c7e3c53779",
+    "source_commit": "5c6e835cda99fb4677d6511185c956cf880ea619",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-12-05T15:59:31.981486+00:00"
+    "recorded_at": "2026-12-06T03:22:27.572966+00:00"
   },
-  "human_review": {
-    "status": "needs_fix",
-    "reviewer": "m1zu",
-    "notes": "2026-12-06 用户复审指出百叶柜背板缺失。当前 66 类审查样本 seed 0、1、3、5、6、7、8 的导出网格中 back_panel 面数为 0；seed 2、4、9 各有 108 面。",
-    "field_issues": [],
-    "seed_issues": [
-      {
-        "seed": 0,
-        "note": "完整百叶柜缺少背板几何；同类缺失还见 seed 1、3、5、6、7、8。"
-      }
-    ],
-    "interface_id": "workpiece:louvered_cabinet",
-    "reviewed_at": "2026-12-06T02:12:28.777659+00:00"
-  },
+  "human_review": null,
   "review_history": [
     {
       "human_review": {
@@ -48,6 +35,30 @@
         "geometry_episodes": 20,
         "invariance_seeds": 20,
         "recorded_at": "2026-11-15T12:31:56.718523+00:00"
+      }
+    },
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "m1zu",
+        "notes": "2026-12-06 用户复审指出百叶柜背板缺失。当前 66 类审查样本 seed 0、1、3、5、6、7、8 的导出网格中 back_panel 面数为 0；seed 2、4、9 各有 108 面。",
+        "field_issues": [],
+        "seed_issues": [
+          {
+            "seed": 0,
+            "note": "完整百叶柜缺少背板几何；同类缺失还见 seed 1、3、5、6、7、8。"
+          }
+        ],
+        "interface_id": "workpiece:louvered_cabinet",
+        "reviewed_at": "2026-12-06T02:12:28.777659+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "b698a11a1ab44c23d82e698b8e6bd2ebc160535bd0a41fdea84d2b83682e41e9",
+        "source_commit": "30543bc2135b3bad8bc6e78f7a2db0206c77ade5",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-12-05T15:59:31.981486+00:00"
       }
     }
   ]
