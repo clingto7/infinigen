@@ -14,4 +14,4 @@
 
 - 症状：上一轮 66 类审查样本的 seed 0、1、3、5、6、7、8 完全没有 `back_panel` 几何；seed 2、4、9 各有 108 个背板三角面。这是模型缺件，不是 Web 部件筛选或剖切造成的隐藏。人工缺陷见 `reviews/interfaces/workpiece__louvered_cabinet.json`（`af326f94`）。
 - 根因与修复：接口调用 `open_bay` 时没有给 `back_width`，公共柜格原语因此按 seed 随机省略背板。此完整百叶柜入口现在固定 `back_width=0.02`，公共原语的可选默认值不变；机器门禁增加必需背板和外背面面积检查。实现见 `5c6e835c`。
-- 验证：本机 seed 0 的背板有 108 面，42 个内向面为 `internal_cavity`，外向面仍为目标；服务器 20 seed 的几何、参数捕获一致性、把手策略及封闭柜体策略均通过。证据：`/sfs/hqb/parametric-evidence/handle-back-20seed-5c6e835c/workpiece:louvered_cabinet/machine-check.json`。新 10 seed Web 样本仍待本轮人工复审。
+- 验证：本机 seed 0 的背板有 108 面，42 个内向面为 `internal_cavity`，外向面仍为目标；服务器 20 seed 的几何、参数捕获一致性、把手策略及封闭柜体策略均通过。证据：`/sfs/hqb/parametric-evidence/handle-back-20seed-5c6e835c/workpiece:louvered_cabinet/machine-check.json`。新 10 seed Web 样本已由用户确认通过（`88061412`）。

@@ -20,4 +20,4 @@
 
 - 症状：旧版公共喷涂策略将 `handle` 视为不随柜体喷涂的五金件，而部分其他入口的把手仍是目标，导致接口间不一致；人工反馈见本接口正式审查记录（`af326f94`）。
 - 修复：从共享 `NON_TARGET_PARTS` 移除 `handle`，把手面现在标为 `spray_target=true`、`spray_target_reason=0`；门禁逐面检查把手和拉手，见 `5c6e835c`。
-- 验证：新 66 类 Web 批次的本接口 10 个 seed 全部为 `ready`，把手目标字段逐面核对通过；服务器 20-seed 几何、参数捕获一致性、把手及封闭柜体策略门禁均通过。证据：`/sfs/hqb/parametric-evidence/handle-back-20seed-5c6e835c/workpiece:sideboard/machine-check.json`。本轮人工复审仍待完成。
+- 验证：新 66 类 Web 批次的本接口 10 个 seed 全部为 `ready`，把手目标字段逐面核对通过；服务器 20-seed 几何、参数捕获一致性、把手及封闭柜体策略门禁均通过。证据：`/sfs/hqb/parametric-evidence/handle-back-20seed-5c6e835c/workpiece:sideboard/machine-check.json`。本轮人工审查已由用户确认通过（`88061412`）。
