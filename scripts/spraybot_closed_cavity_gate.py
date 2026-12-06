@@ -26,6 +26,7 @@ REQUIRED_BACK_GENERATORS = {
     "workpiece:storage_bench",
     "workpiece:dressing_table",
     "workpiece:nightstand",
+    "workpiece:louvered_cabinet",
 }
 
 BACK_EXTENTS = {
@@ -110,6 +111,10 @@ def check_episode(episode: Path) -> dict:
             errors.append("louver front lost its targets")
         if np.any(back) and (not np.any(back & (reason == 3)) or not np.any(back & target)):
             errors.append("louvered cabinet back lost its inner or outer policy")
+        rear_area = areas[back & (normals[:, 0] < -0.75)].sum()
+        full_back_area = np.ptp(vertices[:, 1]) * np.ptp(vertices[:, 2])
+        if rear_area < 0.5 * full_back_area:
+            errors.append("louvered cabinet broad back panel is missing")
     generator = metadata["generator"]
     if generator in REQUIRED_BACK_GENERATORS:
         if not np.any(back):

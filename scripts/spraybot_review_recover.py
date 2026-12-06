@@ -18,11 +18,14 @@ def recover(root: Path, batches: list[Path], count: int) -> dict:
     for batch in batches:
         check = json.loads((batch / 'machine-check.json').read_text())
         if (check['geometry_gate']['status'] != 'parametric_geometry_gate_passed'
-                or check['capture_invariance']['status'] != 'capture_invariance_passed'):
+                or check['capture_invariance']['status'] != 'capture_invariance_passed'
+                or check.get('handle_target_policy', {}).get('status') != 'handle_target_policy_passed'):
             raise ValueError(f'machine gate did not pass: {batch}')
         generator = batch.name
         if check['geometry_gate']['category_id'] != generator.split(':', 1)[1]:
             raise ValueError(f'machine gate category mismatch: {batch}')
+        if check['handle_target_policy']['category_id'] != generator.split(':', 1)[1]:
+            raise ValueError(f'handle gate category mismatch: {batch}')
         episodes = {}
         for metadata_path in batch.glob('episode_*/metadata.json'):
             metadata = json.loads(metadata_path.read_text())

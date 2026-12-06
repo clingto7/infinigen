@@ -40,12 +40,16 @@ def audit(review_root: Path, checks_root: Path, seeds_per_interface: int,
         check = json.loads(path.read_text())
         geometry = check.get('geometry_gate', {})
         invariance = check.get('capture_invariance', {})
+        handles = check.get('handle_target_policy', {})
         if (geometry.get('status') == 'parametric_geometry_gate_passed'
                 and invariance.get('status') == 'capture_invariance_passed'
+                and handles.get('status') == 'handle_target_policy_passed'
                 and geometry.get('episodes', 0) >= 20
                 and len(invariance.get('seeds_compared', [])) >= 20
+                and handles.get('episodes', 0) >= 20
                 and geometry.get('category_id') == generator.split(':', 1)[1]
-                and invariance.get('category_id') == generator.split(':', 1)[1]):
+                and invariance.get('category_id') == generator.split(':', 1)[1]
+                and handles.get('category_id') == generator.split(':', 1)[1]):
             evidence[generator] = str(path)
     if set(evidence) != scope:
         raise ValueError(f'missing passed machine gates: {sorted(scope - set(evidence))}')

@@ -41,7 +41,7 @@ from `spray_target`. The agreed per-face fields are:
 | Field | Type / domain | Meaning |
 | --- | --- | --- |
 | `spray_target` | boolean, one value per face | Whether the face belongs to the coating task under that interface's task and material policy. This is independent from geometric access. For `valve_housing` and `tee_pipe`, internal cavity and bore walls are explicitly non-target, though their free space may connect to the exterior. |
-| `spray_target_reason` | integer, one value per face | Stable reason code: `0=target`, `1=non_spray_material` (for example glass), `2=component_policy` (for example handles or closed drawer boxes), `3=internal_cavity` (for example valve/tee flow passages). Target faces use 0; non-target faces use a nonzero reason. |
+| `spray_target_reason` | integer, one value per face | Stable reason code: `0=target`, `1=non_spray_material` (for example glass), `2=component_policy` (for example closed drawer boxes), `3=internal_cavity` (for example valve/tee flow passages). Handles are targets. Target faces use 0; non-target faces use a nonzero reason. |
 | `geometry_accessible` | boolean, one value per face | Whether free space adjacent to the face connects to exterior free space along a path that does not cross the workpiece. This reports geometric point connectivity only; it does not decide coating intent or guarantee sprayability. |
 | `max_passable_radius_m` | deprecated legacy field | The current estimate is unreliable across workpieces. It is no longer a required export or a valid input to trajectory planning, validation gates, review decisions, or downstream consumption. Existing artifacts may still contain it for compatibility; consumers must ignore it. |
 

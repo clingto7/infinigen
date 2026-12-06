@@ -41,6 +41,7 @@ def main():
         from spraybot_parametric_gate import gate
         from spraybot_parametric_compare_uncaptured import compare
         from spraybot_closed_cavity_gate import check_batch
+        from spraybot_handle_target_gate import check_batch as check_handle_batch
         from spraybot_shell_cavity_gate import SHELLS, check_batch as check_shell_batch
         category = args.one.split(':', 1)[1]
         batch = args.output / args.one
@@ -51,7 +52,8 @@ def main():
             write_episode(batch, category, args.one, seed, done)
             print(json.dumps({'generator': args.one, 'generated_seed': seed}), flush=True)
         result = {'geometry_gate': gate(batch, args.count),
-                  'capture_invariance': compare(batch, args.count)}
+                  'capture_invariance': compare(batch, args.count),
+                  'handle_target_policy': check_handle_batch(batch, args.count)}
         if args.one in {
             'workpiece:sideboard', 'workpiece:corner_cabinet',
             'workpiece:wall_cabinet', 'workpiece:tv_stand',

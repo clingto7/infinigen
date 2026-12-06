@@ -82,13 +82,17 @@ def record_machine_pass(generator: str, check_path: Path, records: Path = RECORD
     check = json.loads(raw)
     geometry = check.get("geometry_gate", {})
     invariance = check.get("capture_invariance", {})
+    handles = check.get("handle_target_policy", {})
     category = generator.split(":", 1)[1]
     if (geometry.get("status") != "parametric_geometry_gate_passed"
             or invariance.get("status") != "capture_invariance_passed"
             or geometry.get("category_id") != category
             or invariance.get("category_id") != category
             or geometry.get("episodes", 0) < 20
-            or len(invariance.get("seeds_compared", [])) < 20):
+            or len(invariance.get("seeds_compared", [])) < 20
+            or handles.get("status") != "handle_target_policy_passed"
+            or handles.get("category_id") != category
+            or handles.get("episodes", 0) < 20):
         raise ValueError(f"machine check did not pass for {generator}: {check_path}")
     data = read_record(generator, records)
     digest = hashlib.sha256(raw).hexdigest()

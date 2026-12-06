@@ -1,7 +1,7 @@
 """C18 百叶门柜。
 
 结构判据：门芯由多根斜向百叶条组成。
-柜体是开敞格。门扇数是构型，门芯是斜百叶而不是平板。
+柜体有固定背板；门扇数是构型，门芯是斜百叶而不是平板。
 """
 
 import numpy as np
@@ -50,7 +50,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     height = pf.random.uniform(rng_size, 0.80, 1.25)
     leaves = int(pf.control.choice(rng_size, [(1, 1.0), (2, 1.0)]))
     material = hard_material(rng_mat)
-    parts = [open_bay(rng_bay, (depth, width, height), n_spaces_y=1, n_spaces_z=1)]
+    parts = [open_bay(rng_bay, (depth, width, height), n_spaces_y=1, n_spaces_z=1, back_width=0.02)]
     leaf_w = width / leaves
     for index in range(leaves):
         parts.extend(_louver_leaf(

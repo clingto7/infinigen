@@ -49,8 +49,9 @@ SPRAY_PART_IDS: dict[str, int] = {
 }
 SPRAY_PART_NAMES = {code: name for name, code in SPRAY_PART_IDS.items()}
 
-# Hardware, glass and closed-drawer interiors are not coated with the body.
-NON_TARGET_PARTS = frozenset({"handle", "glass", "drawer_box"})
+# Glass and closed-drawer interiors are outside this coating task. Handles
+# remain targets regardless of which workpiece generator created them.
+NON_TARGET_PARTS = frozenset({"glass", "drawer_box"})
 
 # Stable FACE/INT values exported alongside ``spray_target``. Zero means the
 # face is a target; each nonzero value explains one exclusion policy.
@@ -132,7 +133,7 @@ def write_spray_target(obj: pf.MeshObject) -> None:
     reasons[np.isin(parts, [part_id("glass")])] = SPRAY_TARGET_REASON_IDS[
         "non_spray_material"
     ]
-    reasons[np.isin(parts, [part_id("handle"), part_id("drawer_box")])] = (
+    reasons[np.isin(parts, [part_id("drawer_box")])] = (
         SPRAY_TARGET_REASON_IDS["component_policy"]
     )
     reasons[internal] = SPRAY_TARGET_REASON_IDS["internal_cavity"]

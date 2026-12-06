@@ -26,7 +26,20 @@ class InterfaceStateTest(unittest.TestCase):
                 "capture_invariance": {"status": "capture_invariance_passed",
                                        "category_id": "coat_rack",
                                        "seeds_compared": list(range(20))},
+                "handle_target_policy": {"status": "handle_target_policy_passed",
+                                         "category_id": "coat_rack", "episodes": 20,
+                                         "handle_faces": 0},
             }))
+            without_handle_gate = json.loads(check.read_text())
+            del without_handle_gate["handle_target_policy"]
+            check.write_text(json.dumps(without_handle_gate))
+            with self.assertRaisesRegex(ValueError, "machine check did not pass"):
+                state.record_machine_pass("workpiece:coat_rack", check, records)
+            without_handle_gate["handle_target_policy"] = {
+                "status": "handle_target_policy_passed", "category_id": "coat_rack",
+                "episodes": 20, "handle_faces": 0,
+            }
+            check.write_text(json.dumps(without_handle_gate))
             state.record_machine_pass("workpiece:coat_rack", check, records)
             self.assertEqual(state.read_record("workpiece:coat_rack", records)["status"], "awaiting_review")
             state.save_human_review("workpiece:coat_rack", {
