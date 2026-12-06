@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:wardrobe",
-  "status": "awaiting_review",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "9e3f6b0200aa98c0219a8b5e0fddf024a7343f31354b182e36c41557906e8942",
@@ -10,7 +10,21 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-05T16:11:04.508175+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "notes": "2026-12-06 用户复审要求所有把手都保持喷涂目标；当前 66 类审查批次中，此接口的把手面仍被共享 component_policy 整类排除，与其他接口不一致。",
+    "field_issues": [
+      {
+        "seed": 0,
+        "field": "spray_target",
+        "note": "把手面现为非目标，reason=component_policy；应保留把手部件语义并使其成为目标面。"
+      }
+    ],
+    "seed_issues": [],
+    "interface_id": "workpiece:wardrobe",
+    "reviewed_at": "2026-12-06T02:12:28.777136+00:00"
+  },
   "review_history": [
     {
       "human_review": {

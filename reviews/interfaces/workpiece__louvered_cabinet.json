@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:louvered_cabinet",
-  "status": "awaiting_review",
+  "status": "needs_fix",
   "machine_gate": {
     "status": "passed",
     "sha256": "b698a11a1ab44c23d82e698b8e6bd2ebc160535bd0a41fdea84d2b83682e41e9",
@@ -10,7 +10,20 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-05T15:59:31.981486+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "needs_fix",
+    "reviewer": "m1zu",
+    "notes": "2026-12-06 用户复审指出百叶柜背板缺失。当前 66 类审查样本 seed 0、1、3、5、6、7、8 的导出网格中 back_panel 面数为 0；seed 2、4、9 各有 108 面。",
+    "field_issues": [],
+    "seed_issues": [
+      {
+        "seed": 0,
+        "note": "完整百叶柜缺少背板几何；同类缺失还见 seed 1、3、5、6、7、8。"
+      }
+    ],
+    "interface_id": "workpiece:louvered_cabinet",
+    "reviewed_at": "2026-12-06T02:12:28.777659+00:00"
+  },
   "review_history": [
     {
       "human_review": {
