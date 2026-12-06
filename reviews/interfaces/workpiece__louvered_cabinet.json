@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:louvered_cabinet",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
     "sha256": "0772536782edf9fbfccf7863a0aaf55e76dfb9735b7bb18054cde5c7e3c53779",
@@ -10,7 +10,15 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-06T03:22:27.572966+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "m1zu",
+    "notes": "2026-12-06 用户确认本轮统一审查范围内的 66 类模型与参数化描述通过人工审查。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:louvered_cabinet",
+    "reviewed_at": "2026-12-06T04:16:24.718789+00:00"
+  },
   "review_history": [
     {
       "human_review": {

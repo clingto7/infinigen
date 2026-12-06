@@ -1,7 +1,7 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:connected_drums",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
     "sha256": "e2eaba9e10f3125cdfbce5d50a24e0ec36da1fa68fa48780285676b2550591c8",
@@ -10,7 +10,15 @@
     "invariance_seeds": 20,
     "recorded_at": "2026-12-06T03:22:12.908170+00:00"
   },
-  "human_review": null,
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "m1zu",
+    "notes": "2026-12-06 用户确认本轮统一审查范围内的 66 类模型与参数化描述通过人工审查。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:connected_drums",
+    "reviewed_at": "2026-12-06T04:16:24.712394+00:00"
+  },
   "review_history": [
     {
       "human_review": {
