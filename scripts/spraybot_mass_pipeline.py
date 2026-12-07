@@ -276,7 +276,7 @@ def get_modelscope_api():
     api = HubApi()
     token = os.environ.get("MODELSCOPE_API_KEY")
     if token:
-        api.login(access_token=token)
+        api.login(token)
     return api
 
 
@@ -296,12 +296,17 @@ def upload_category(
             repo_type="dataset",
             commit_message=f"Add {dataset_cat} ({archive_path.name})",
         )
-        if not api.file_exists(
-            repo_id=repo_id,
-            filename=remote_path,
-            revision="master",
-            repo_type="dataset",
-        ):
+    remote_files = api.get_dataset_files(
+        repo_id=repo_id,
+        revision="master",
+        root_path=f"SPS_V2.0/{dataset_cat}",
+        recursive=False,
+        page_size=100,
+    )
+    remote_paths = {f.get("Path") for f in remote_files}
+    for local_path in (archive_path, sha_path):
+        remote_path = f"SPS_V2.0/{dataset_cat}/{local_path.name}"
+        if remote_path not in remote_paths:
             raise RuntimeError(f"Remote verification failed for {remote_path}")
 
 
