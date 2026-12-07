@@ -58,6 +58,8 @@ def write_episode(
     generator: str,
     seed: int,
     existing: set[int],
+    *,
+    strip_intermediate_sources: bool = False,
 ) -> None:
     category = dataset_category(category_id)
     if seed in existing:
@@ -110,8 +112,14 @@ def write_episode(
     # Keep these in sibling files with triangle order identical to the OBJ.
     polygon_indices = [triangle.polygon_index for triangle in mesh.loop_triangles]
     face_data = {}
-    for name in ("spray_part", "spray_target", "spray_target_reason", "part_id", "part_type",
-                 "geometry_accessible", "max_passable_radius_m"):
+    face_fields = (
+        "spray_part", "spray_target", "spray_target_reason", "part_id", "part_type",
+        "geometry_accessible",
+    ) if strip_intermediate_sources else (
+        "spray_part", "spray_target", "spray_target_reason", "part_id", "part_type",
+        "geometry_accessible", "max_passable_radius_m",
+    )
+    for name in face_fields:
         attr = mesh.attributes.get(name)
         if attr is not None:
             if attr.domain != "FACE":
@@ -248,6 +256,13 @@ def write_episode(
         )
         metadata["parametric_description_status"] = "ready" if ready else "candidate"
         metadata["parametric_file" if ready else "parametric_candidate_file"] = parametric_name
+    if strip_intermediate_sources:
+        for key, filename in (
+            ("parametric_source_file", "parametric.source.json"),
+            ("parametric_native_source_file", "parametric.native-source.json"),
+        ):
+            metadata.pop(key, None)
+            (partial / filename).unlink(missing_ok=True)
     (partial / "metadata.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
@@ -256,7 +271,69 @@ def write_episode(
     existing.add(seed)
 
 
+def _run_category_shard(argv: list[str]) -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Seed-sharded worker for a single category.")
+    parser.add_argument("--category", required=True)
+    parser.add_argument("--generator", required=True)
+    parser.add_argument("--batch-dir", type=Path, required=True)
+    parser.add_argument("--failure-file", type=Path, required=True)
+    parser.add_argument("--count", type=int, required=True)
+    parser.add_argument("--start-seed", type=int, default=0)
+    parser.add_argument("--worker-id", type=int, required=True)
+    parser.add_argument("--worker-count", type=int, required=True)
+    parser.add_argument("--strip-sources", action="store_true")
+    args = parser.parse_args(argv)
+
+    args.batch_dir.mkdir(parents=True, exist_ok=True)
+    done_seeds = existing_seeds(args.batch_dir, args.category)
+    failures = []
+    processed = 0
+    for offset in range(args.count):
+        seed = args.start_seed + offset
+        if seed % args.worker_count != args.worker_id:
+            continue
+        processed += 1
+        try:
+            write_episode(
+                args.batch_dir,
+                args.category,
+                args.generator,
+                seed,
+                done_seeds,
+                strip_intermediate_sources=args.strip_sources,
+            )
+        except Exception as error:
+            failures.append(
+                {
+                    "category_id": args.category,
+                    "seed": seed,
+                    "error": f"{type(error).__name__}: {error}",
+                }
+            )
+        if processed % 50 == 0:
+            print(
+                f"category={args.category} worker={args.worker_id} "
+                f"processed={processed} failures={len(failures)}",
+                flush=True,
+            )
+    tmp_failure = args.failure_file.with_suffix(".json.tmp")
+    tmp_failure.write_text(json.dumps(failures, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp_failure, args.failure_file)
+    print(
+        f"category={args.category} worker={args.worker_id} done "
+        f"processed={processed} failures={len(failures)}",
+        flush=True,
+    )
+    if failures:
+        raise SystemExit(1)
+
+
 def main() -> None:
+    if len(sys.argv) >= 2 and sys.argv[1] == "--category":
+        _run_category_shard(sys.argv[1:])
+        return
     if len(sys.argv) != 6:
         raise SystemExit(
             "usage: spraybot_mass_worker.py DATASET_ROOT COUNT START_SEED "
