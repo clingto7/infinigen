@@ -284,6 +284,7 @@ def _run_category_shard(argv: list[str]) -> None:
     parser.add_argument("--worker-id", type=int, required=True)
     parser.add_argument("--worker-count", type=int, required=True)
     parser.add_argument("--strip-sources", action="store_true")
+    parser.add_argument("--allow-failures", action="store_true")
     args = parser.parse_args(argv)
 
     args.batch_dir.mkdir(parents=True, exist_ok=True)
@@ -326,7 +327,7 @@ def _run_category_shard(argv: list[str]) -> None:
         f"processed={processed} failures={len(failures)}",
         flush=True,
     )
-    if failures:
+    if failures and not args.allow_failures:
         raise SystemExit(1)
 
 
@@ -376,7 +377,7 @@ def main() -> None:
         f"worker={worker_id} done processed={processed} failures={len(failures)}",
         flush=True,
     )
-    if failures:
+    if failures and not args.allow_failures:
         raise SystemExit(1)
 
 

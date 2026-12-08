@@ -104,15 +104,15 @@ def load_accepted_categories(include_existing: bool = False) -> list[dict[str, s
     return items
 
 
-def generate_category(
+def _run_worker_batch(
     item: dict[str, str],
     batch_dir: Path,
     log_dir: Path,
-    count: int,
-    start_seed: int,
+    pass_count: int,
+    pass_start_seed: int,
     workers: int,
-) -> None:
-    log_dir.mkdir(parents=True, exist_ok=True)
+    allow_failures: bool,
+) -> list[dict]:
     processes: list[tuple[subprocess.Popen[str], object]] = []
     stopping = False
 
@@ -135,6 +135,7 @@ def generate_category(
         for worker_id in range(workers):
             log_path = log_dir / f"worker-{worker_id:02d}.log"
             failure_path = log_dir / f"worker-{worker_id:02d}-failures.json"
+            failure_path.unlink(missing_ok=True)
             log_file = log_path.open("a", encoding="utf-8")
             env = os.environ.copy()
             env["PYTHONPATH"] = os.pathsep.join(
@@ -143,28 +144,31 @@ def generate_category(
             env.setdefault("OMP_NUM_THREADS", "1")
             env.setdefault("OPENBLAS_NUM_THREADS", "1")
             env.setdefault("MKL_NUM_THREADS", "1")
+            cmd = [
+                sys.executable,
+                str(WORKER),
+                "--category",
+                item["category_id"],
+                "--generator",
+                item["generator"],
+                "--batch-dir",
+                str(batch_dir),
+                "--failure-file",
+                str(failure_path),
+                "--count",
+                str(pass_count),
+                "--start-seed",
+                str(pass_start_seed),
+                "--worker-id",
+                str(worker_id),
+                "--worker-count",
+                str(workers),
+                "--strip-sources",
+            ]
+            if allow_failures:
+                cmd.append("--allow-failures")
             proc = subprocess.Popen(
-                [
-                    sys.executable,
-                    str(WORKER),
-                    "--category",
-                    item["category_id"],
-                    "--generator",
-                    item["generator"],
-                    "--batch-dir",
-                    str(batch_dir),
-                    "--failure-file",
-                    str(failure_path),
-                    "--count",
-                    str(count),
-                    "--start-seed",
-                    str(start_seed),
-                    "--worker-id",
-                    str(worker_id),
-                    "--worker-count",
-                    str(workers),
-                    "--strip-sources",
-                ],
+                cmd,
                 cwd=ROOT,
                 env=env,
                 stdout=log_file,
@@ -183,16 +187,99 @@ def generate_category(
         signal.signal(signal.SIGTERM, prev_sigterm)
         signal.signal(signal.SIGINT, prev_sigint)
 
+    if worker_failures:
+        raise RuntimeError(
+            f"Worker crash for {item['category_id']}: worker_failures={worker_failures}"
+        )
+
     sample_failures = []
     for worker_id in range(workers):
         failure_path = log_dir / f"worker-{worker_id:02d}-failures.json"
         if failure_path.exists():
             sample_failures.extend(json.loads(failure_path.read_text(encoding="utf-8")))
-    if worker_failures or sample_failures:
-        raise RuntimeError(
-            f"Generation failed for {item['category_id']}: "
-            f"worker_failures={worker_failures}, sample_failures={len(sample_failures)}"
+    return sample_failures
+
+
+def _existing_valid_seeds(batch_dir: Path, category_id: str) -> set[int]:
+    if not batch_dir.exists():
+        return set()
+    seeds = set()
+    for metadata_path in batch_dir.glob("episode_*/metadata.json"):
+        try:
+            row = json.loads(metadata_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if row.get("category_id") == category_id and row.get("model_file"):
+            if (metadata_path.parent / row["model_file"]).is_file():
+                seeds.add(int(row["seed"]))
+    return seeds
+
+
+def generate_category(
+    item: dict[str, str],
+    batch_dir: Path,
+    log_dir: Path,
+    count: int,
+    start_seed: int,
+    workers: int,
+    max_failure_rate: float = 0.05,
+) -> None:
+    log_dir.mkdir(parents=True, exist_ok=True)
+    failed_path = log_dir / "failed_seeds.json"
+    all_failures: list[dict] = (
+        json.loads(failed_path.read_text(encoding="utf-8")) if failed_path.exists() else []
+    )
+    max_failures = max(50, int(count * max_failure_rate))
+
+    existing = _existing_valid_seeds(batch_dir, item["category_id"])
+    initial_workers_finished = all(
+        (log_dir / f"worker-{w:02d}-failures.json").exists() for w in range(workers)
+    )
+    if not existing or not initial_workers_finished:
+        batch_failures = _run_worker_batch(
+            item, batch_dir, log_dir, count, start_seed, workers, allow_failures=True
         )
+        all_failures.extend(batch_failures)
+        atomic_json(failed_path, all_failures)
+        existing = _existing_valid_seeds(batch_dir, item["category_id"])
+    elif not failed_path.exists():
+        # Recover failures from an interrupted run whose initial workers finished.
+        for w in range(workers):
+            fp = log_dir / f"worker-{w:02d}-failures.json"
+            if fp.exists():
+                all_failures.extend(json.loads(fp.read_text(encoding="utf-8")))
+        atomic_json(failed_path, all_failures)
+
+    next_seed = max(
+        [start_seed + count]
+        + [s + 1 for s in existing]
+        + [int(f["seed"]) + 1 for f in all_failures]
+    )
+    while len(existing) < count:
+        if len(all_failures) > max_failures:
+            raise RuntimeError(
+                f"Exceeded failure budget for {item['category_id']}: "
+                f"{len(all_failures)} > {max_failures}"
+            )
+        needed = count - len(existing)
+        print(
+            f"  {item['category_id']}: topping up {needed} replacement episodes "
+            f"from seed {next_seed} (prior failures={len(all_failures)})...",
+            flush=True,
+        )
+        batch_failures = _run_worker_batch(
+            item,
+            batch_dir,
+            log_dir,
+            needed,
+            next_seed,
+            min(workers, needed),
+            allow_failures=True,
+        )
+        all_failures.extend(batch_failures)
+        atomic_json(failed_path, all_failures)
+        next_seed += needed
+        existing = _existing_valid_seeds(batch_dir, item["category_id"])
 
 
 def validate_and_index_category(
@@ -228,12 +315,9 @@ def validate_and_index_category(
         seen_seeds.add(int(row["seed"]))
         rows.append(row)
 
-    expected_seeds = set(range(start_seed, start_seed + count))
-    if seen_seeds != expected_seeds:
-        missing = sorted(expected_seeds - seen_seeds)[:10]
+    if len(seen_seeds) != count:
         raise ValueError(
-            f"Incomplete seeds for {item['category_id']}: "
-            f"got {len(seen_seeds)}/{count}, sample missing={missing}"
+            f"Incomplete seeds for {item['category_id']}: got {len(seen_seeds)}/{count}"
         )
 
     rows.sort(key=lambda r: r["seed"])
@@ -369,6 +453,17 @@ def main() -> None:
         action="store_true",
         help="update remote SPS_V2.0/manifest.json after uploads complete",
     )
+    parser.add_argument(
+        "--max-failure-rate",
+        type=float,
+        default=0.05,
+        help="max allowed per-seed failure rate before aborting a category",
+    )
+    parser.add_argument(
+        "--continue-on-error",
+        action="store_true",
+        help="record failed categories and continue to the next category",
+    )
     args = parser.parse_args()
     if args.cleanup and not args.upload:
         parser.error("--cleanup requires --upload")
@@ -422,44 +517,74 @@ def main() -> None:
             print(f"[{idx}/{len(items)}] {cid}: already uploaded, skipping.", flush=True)
             continue
 
-        batch_name = prev.get("batch_directory") or f"{date_tag}__{dcat}_LDB01_{args.count}"
         category_dir = dataset_root / dcat
+        existing_batches = (
+            sorted(p.name for p in category_dir.glob(f"*__{dcat}_LDB01_{args.count}") if p.is_dir())
+            if category_dir.exists()
+            else []
+        )
+        batch_name = (
+            prev.get("batch_directory")
+            or (existing_batches[-1] if existing_batches else None)
+            or f"{date_tag}__{dcat}_LDB01_{args.count}"
+        )
         batch_dir = category_dir / batch_name
         cat_log_dir = log_root / cid
-        print(f"[{idx}/{len(items)}] {cid}: generating {args.count} episodes...", flush=True)
-        generate_category(item, batch_dir, cat_log_dir, args.count, args.start_seed, args.workers)
+        try:
+            print(f"[{idx}/{len(items)}] {cid}: generating {args.count} episodes...", flush=True)
+            generate_category(
+                item,
+                batch_dir,
+                cat_log_dir,
+                args.count,
+                args.start_seed,
+                args.workers,
+                max_failure_rate=args.max_failure_rate,
+            )
 
-        print(f"[{idx}/{len(items)}] {cid}: validating and indexing...", flush=True)
-        validate_and_index_category(item, batch_dir, args.count, args.start_seed)
+            print(f"[{idx}/{len(items)}] {cid}: validating and indexing...", flush=True)
+            validate_and_index_category(item, batch_dir, args.count, args.start_seed)
 
-        print(f"[{idx}/{len(items)}] {cid}: packing tar.zst...", flush=True)
-        archive_path, sha_path, digest, nbytes = pack_category(category_dir, batch_name)
+            print(f"[{idx}/{len(items)}] {cid}: packing tar.zst...", flush=True)
+            archive_path, sha_path, digest, nbytes = pack_category(category_dir, batch_name)
 
-        entry = {
-            "category_id": cid,
-            "dataset_category": dcat,
-            "batch_directory": batch_name,
-            "episodes": args.count,
-            "start_seed": args.start_seed,
-            "archive": archive_path.name,
-            "remote_archive": f"SPS_V2.0/{dcat}/{archive_path.name}",
-            "bytes": nbytes,
-            "sha256": digest,
-            "status": "packed",
-        }
-        state["categories"][cid] = entry
-        atomic_json(state_path, state)
-
-        if args.upload:
-            print(f"[{idx}/{len(items)}] {cid}: uploading {nbytes / (1024**2):.1f} MiB...", flush=True)
-            upload_category(api, args.repo, dcat, archive_path, sha_path)
-            entry["status"] = "uploaded"
-            entry["uploaded_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            entry = {
+                "category_id": cid,
+                "dataset_category": dcat,
+                "batch_directory": batch_name,
+                "episodes": args.count,
+                "start_seed": args.start_seed,
+                "archive": archive_path.name,
+                "remote_archive": f"SPS_V2.0/{dcat}/{archive_path.name}",
+                "bytes": nbytes,
+                "sha256": digest,
+                "status": "packed",
+            }
+            state["categories"][cid] = entry
             atomic_json(state_path, state)
-            if args.cleanup:
-                shutil.rmtree(batch_dir)
-                archive_path.unlink(missing_ok=True)
-                print(f"[{idx}/{len(items)}] {cid}: cleaned local files.", flush=True)
+
+            if args.upload:
+                print(f"[{idx}/{len(items)}] {cid}: uploading {nbytes / (1024**2):.1f} MiB...", flush=True)
+                upload_category(api, args.repo, dcat, archive_path, sha_path)
+                entry["status"] = "uploaded"
+                entry["uploaded_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                atomic_json(state_path, state)
+                if args.cleanup:
+                    shutil.rmtree(batch_dir)
+                    archive_path.unlink(missing_ok=True)
+                    print(f"[{idx}/{len(items)}] {cid}: cleaned local files.", flush=True)
+        except Exception as error:
+            if not args.continue_on_error:
+                raise
+            print(f"[{idx}/{len(items)}] {cid}: FAILED ({error}); continuing.", flush=True)
+            state["categories"][cid] = {
+                "category_id": cid,
+                "dataset_category": dcat,
+                "batch_directory": batch_name,
+                "status": "failed",
+                "error": f"{type(error).__name__}: {error}",
+            }
+            atomic_json(state_path, state)
 
     if args.upload and args.update_manifest:
         print("Updating remote SPS_V2.0/manifest.json...", flush=True)
