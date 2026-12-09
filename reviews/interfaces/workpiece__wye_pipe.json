@@ -1,14 +1,26 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:wye_pipe",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "17b4966b3647bc4139b8cfe4a95914af3a30e17ee862b33ace52806b852235fd",
-    "source_commit": null,
+    "sha256": "a39fe0bb3fb4c12cc60c0ca4039dc0985ee9b6b082c5f84d3315e96c04f27324",
+    "source_commit": "f56e60e488f8581aebeac2d5ceb709909b60ba74",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.721786+00:00"
+    "recorded_at": "2026-12-08T08:33:45.686489+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认本轮八类样本通过。证据源码 f56e60e4，审查样本 seed 0–9。三通内壁排除复审通过，当前复验提交 eb2fa21a。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:wye_pipe",
+    "reviewed_at": "2026-12-08T08:37:33.543974+00:00"
+  },
+  "invalidation": {
+    "reason": "2026-12-08 用户明确要求 wye_pipe 三通流道内壁排除喷涂。封闭空腔版 seed 0 未标记支路内壁，见 yi-d-sealed-local/wye_pipe。",
+    "recorded_at": "2026-12-08T08:31:44.021109+00:00"
+  }
 }

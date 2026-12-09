@@ -1,14 +1,26 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:notched_flange",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "10eceec5e95085120a8151c73964a7b23fa4d2f72ddc41eea7ad3ecb2f6a1556",
-    "source_commit": null,
+    "sha256": "97bbf8e06485dd40ce1723ada4cd42a028a4cf3abaa005bad4417cc9267f538a",
+    "source_commit": "6b8ff07931aff58da5eded1f4cd46c0bbf28e029",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.718864+00:00"
+    "recorded_at": "2026-12-08T03:36:09.577841+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认本轮八类样本通过。证据源码 6b8ff079，审查样本 seed 0–9。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:notched_flange",
+    "reviewed_at": "2026-12-08T08:37:33.280996+00:00"
+  },
+  "invalidation": {
+    "reason": "乙组确认开放拱洞、孔道和凹槽仍属喷涂目标，只排除工件真正封闭的空腔内壁。上一版 f56e60e4 按切削来源排除了开放内壁，需复审。",
+    "recorded_at": "2026-12-08T03:22:17.801431+00:00"
+  }
 }

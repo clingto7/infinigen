@@ -1,14 +1,26 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "spraybot:side_storage_desk",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "255edc38b59f693485cfb690ab4e8e35a91aea88e35bbfa61205434b5c388a65",
-    "source_commit": null,
+    "sha256": "c5bafe7b3f395e04a37094775f7c40b18c2f476890c7ede73b8965be9c96d5d7",
+    "source_commit": "7ed2a1be43db70616e2e16c3be85c10085a0387d",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.714031+00:00"
+    "recorded_at": "2026-12-08T01:41:00.959054+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认开放格内壁排除修复后的四类工件没有问题。本轮 Web 样本为源码 7ed2a1be 的 seed 0–9，证据提交 ea008e6d。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "spraybot:side_storage_desk",
+    "reviewed_at": "2026-12-08T01:44:16.791504+00:00"
+  },
+  "invalidation": {
+    "reason": "用户确认本轮开放储物格内壁和内侧层板无需喷涂。上一批修复后的 seed 0 没有任何 internal_cavity 面，开放格内面仍为目标。",
+    "recorded_at": "2026-12-07T12:17:19.617057+00:00"
+  }
 }

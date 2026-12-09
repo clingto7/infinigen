@@ -1,14 +1,26 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:pump_body",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "7db3a87f1166997616432667b20b70aba0fbc46e93d8b9c692eb65f0c4b06040",
-    "source_commit": null,
+    "sha256": "ad0b3b22d1ad4bb81dd47910a06925cf04f0fd176d22bad6b50ad040c6c82f29",
+    "source_commit": "f56e60e488f8581aebeac2d5ceb709909b60ba74",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.719125+00:00"
+    "recorded_at": "2026-12-08T03:06:11.834377+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认斜孔、泵体和阀壳的本轮样本均通过。审查范围 seed 0–9，机器证据源码 f56e60e4。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:pump_body",
+    "reviewed_at": "2026-12-08T08:41:30.521088+00:00"
+  },
+  "invalidation": {
+    "reason": "用户要求排除 D 组壳体内壁。旧审查批次 fb09a4da 已确认这些接口的 seed 0–9 无内腔原因码。",
+    "recorded_at": "2026-12-08T02:56:51.633752+00:00"
+  }
 }

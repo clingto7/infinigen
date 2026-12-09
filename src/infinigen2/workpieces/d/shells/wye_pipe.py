@@ -85,13 +85,13 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         cut(
             shell,
             sphere((node_r - wall, node_r - wall, node_r - wall), (0.0, 0.0, 0.0), segments=28, rings=14),
-            what="wye node cavity",
+            what="wye node cavity", internal_cavity=True,
         )
     for radius, length, direction in zip(radii, lengths, directions):
         cut(
             shell,
             _limb(radius - wall, length + 0.04, direction, embed + 0.06, 32),
-            what="wye bore",
+            what="wye bore", internal_cavity=True,
         )
     return rest_on_ground(finish([tag(shell, hard_material(rng_mat), "shell")]))
 

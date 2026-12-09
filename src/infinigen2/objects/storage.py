@@ -625,6 +625,36 @@ def storage_params_rand(
     )
 
 
+def _exclude_open_cell_faces(
+    obj: pf.MeshObject, dimensions: pf.Vector, frame_thickness: float, back_width: float
+) -> None:
+    """Mark the board faces that look into the +X-facing shelf's openings."""
+    mesh = obj.item().data
+    centers = np.asarray([face.center[:] for face in mesh.polygons])
+    normals = np.asarray([face.normal[:] for face in mesh.polygons])
+    parts = pf.ops.attr.read_attribute(obj, "spray_part", domain="FACE")
+    x, y, z = centers.T
+    nx, ny, nz = normals.T
+    epsilon = 2e-4
+    # The rim on the opening plane and the outer faces of the four perimeter
+    # boards stay targets. Their other broad faces point into the openings.
+    near_frame = frame_thickness + epsilon
+    inward_frame = (parts == 0) & (
+        ((y <= near_frame) & (ny > 0.5))
+        | ((y >= dimensions.y - near_frame) & (ny < -0.5))
+        | ((z <= near_frame) & (nz > 0.5))
+        | ((z >= dimensions.z - near_frame) & (nz < -0.5))
+    )
+    inward_back = (parts == 1) & (nx > 0.5)
+    inward_dividers = ((parts == 2) & (np.abs(nz) > 0.5)) | ((parts == 3) & (np.abs(ny) > 0.5))
+    between_rims = (x > epsilon) & (x < dimensions.x - epsilon)
+    cavity = between_rims & (nx < 0.75) & (inward_frame | inward_dividers)
+    # The inner plane of the backing board faces the opening.
+    cavity |= between_rims & inward_back & (back_width > epsilon)
+    spray.ensure_spray_target_reason(obj)
+    spray.exclude_spray_target_faces(obj, cavity)
+
+
 def storage_cell_shelf_rand(
     rng: pf.RNG,
     dimensions: pf.Vector | None = None,
@@ -637,6 +667,7 @@ def storage_cell_shelf_rand(
     col_divider_width: float | None = None,
     desired_slot_aspect: float | None = None,
     spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> StorageResult:
     """Open cell shelf; storage_composite_rand adds sampled drawer or door fronts."""
     rng_params, rng_bevel = rng.spawn(2)
@@ -676,6 +707,8 @@ def storage_cell_shelf_rand(
     pf.ops.modifier.bevel(result, width=bevel_width, segments=2)
     if capture is not None:
         capture.bevel_finish(result, 'storage_cell_shelf')
+    if spray_tags and exclude_open_cells:
+        _exclude_open_cell_faces(result, params.dimensions, board, params.back_width)
     # left unapplied so fronts and legs joined in afterwards share this density
     pf.ops.modifier.subdivide_surface(result, levels=2, _skip_apply=True)
     return StorageResult(mesh=result)
@@ -781,6 +814,7 @@ def storage_composite_rand(
     handle: pf.MeshObject | None = None,
     front_style: str | None = None,
     spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> StorageResult:
     """Sample one open, drawer, single-door or double-door cabinet treatment.
 
@@ -882,6 +916,11 @@ def storage_composite_rand(
         _exclude_closed_storage_faces(
             carcass, params.dimensions, params.back_width, front_style, carcass_depth
         )
+        if front_style == "open" and exclude_open_cells:
+            _exclude_open_cell_faces(
+                carcass, pf.Vector((carcass_depth, params.dimensions.y, params.dimensions.z)),
+                params.frame_thickness, params.back_width,
+            )
     return StorageResult(mesh=carcass)
 
 
@@ -1138,6 +1177,7 @@ def storage_with_legs_rand(
     front_style: str | None = None,
     spray_tags: bool = False,
     lock_grid: bool = True,
+    exclude_open_cells: bool = False,
 ) -> StorageResult:
     """Cell shelf raised on a stable compositional base.
 
@@ -1163,6 +1203,7 @@ def storage_with_legs_rand(
         desired_slot_aspect=desired_slot_aspect,
         front_style=front_style,
         spray_tags=spray_tags,
+        exclude_open_cells=exclude_open_cells,
     )
     pf.ops.mesh.transform(body_result.mesh, location=(0.0, 0.0, leg_height))
     legs = storage_legs_stable_rand(
@@ -1238,7 +1279,8 @@ def storage_bench_rand(
 
 
 def storage_table_coffee_rand(
-    rng: pf.RNG, dimensions: pf.Vector | None = None, spray_tags: bool = False
+    rng: pf.RNG, dimensions: pf.Vector | None = None, spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> StorageResult:
     """Coffee table whose body is a cell shelf."""
     rng_dimensions, rng_leg_height, rng_storage = rng.spawn(3)
@@ -1255,6 +1297,7 @@ def storage_table_coffee_rand(
         leg_height=dimensions[2] * pf.random.uniform(rng_leg_height, 0.3, 0.7),
         front_style="open" if spray_tags else None,
         spray_tags=spray_tags,
+        exclude_open_cells=exclude_open_cells,
     )
 
 

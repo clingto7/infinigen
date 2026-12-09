@@ -1,14 +1,22 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "spraybot:shell_chair",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "2729ed4eba07d5916f5b738a4d7b4c07477791963e0c19545816f6abd9015e10",
-    "source_commit": null,
+    "sha256": "712e01fdaaea7eb70ffe37647faa81b16231826539980b6ffb2a9c3741d4d24b",
+    "source_commit": "fb09a4dac5ea7b9684a2661264444079fb125576",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.713946+00:00"
+    "recorded_at": "2026-12-07T11:30:46.746184+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认本轮八类复审样本均无问题。审查范围 seed 0–9，机器证据源码 fb09a4da。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "spraybot:shell_chair",
+    "reviewed_at": "2026-12-08T01:47:21.829704+00:00"
+  }
 }

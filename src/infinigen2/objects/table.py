@@ -433,8 +433,12 @@ def _table_coffee_legged_rand(
     )
 
 
-def table_coffee_storage_rand(rng: pf.RNG, spray_tags: bool = False) -> TableResult:
-    result = storage.storage_table_coffee_rand(rng, spray_tags=spray_tags)
+def table_coffee_storage_rand(
+    rng: pf.RNG, spray_tags: bool = False, exclude_open_cells: bool = False
+) -> TableResult:
+    result = storage.storage_table_coffee_rand(
+        rng, spray_tags=spray_tags, exclude_open_cells=exclude_open_cells
+    )
     mesh.center_footprint(result.mesh)
     return TableResult(mesh=result.mesh)
 

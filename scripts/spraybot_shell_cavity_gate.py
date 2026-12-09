@@ -1,4 +1,4 @@
-"""Check exported review models for the eight hollow-shell coating policies.
+"""Check exported review models for hollow-shell coating policies.
 
 This detects missing inner-face exclusions and loss of all outer targets. It
 does not prove that every cavity triangle is excluded or that a robot can
@@ -14,11 +14,17 @@ from pathlib import Path
 import numpy as np
 
 
-SHELLS = frozenset({
+_CALIBRATED_SHELLS = frozenset({
     "circle_rect_duct", "connected_drums", "cross_pipe", "crossing_bores",
     "eccentric_reducer", "flanged_elbow", "radial_rib_shell",
     "windowed_cylinder",
 })
+
+SHELLS = _CALIBRATED_SHELLS | {
+    "inclined_bore",
+    "pump_body",
+    "wye_pipe",
+}
 
 
 def check_fields(
@@ -45,7 +51,7 @@ def check_fields(
     outer_count = int(np.count_nonzero(shell & target))
     if inner_count == 0 or outer_count == 0:
         raise ValueError(f"{generator} seed {seed}: shell lost inner exclusion or outer targets")
-    if inner_count < 0.05 * np.count_nonzero(shell):
+    if generator.removeprefix("workpiece:") in _CALIBRATED_SHELLS and inner_count < 0.05 * np.count_nonzero(shell):
         raise ValueError(f"{generator} seed {seed}: shell cavity exclusion implausibly sparse")
     for part, name in legend.items():
         if name in {"flange", "rib"} and np.any(parts == part) and not np.any((parts == part) & target):

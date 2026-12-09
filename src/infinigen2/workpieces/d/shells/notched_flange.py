@@ -56,7 +56,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         (lip_w, lip_span, thick * 1.65),
         (-(outer + lip_w * 0.15), 0.0, thick * 0.5),
     )
-    body = finish([tag(ring, material, "shell"), tag(lip, material, "flange")])
+    body = finish([tag(ring, material, "shell", exclude_sealed_voids=True), tag(lip, material, "flange")])
     return rest_on_ground(pose(body, rotation=(0.0, 0.0, yaw)))
 
 

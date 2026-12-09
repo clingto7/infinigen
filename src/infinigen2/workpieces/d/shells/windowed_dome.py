@@ -72,7 +72,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         )
 
     material = hard_material(rng_mat)
-    parts = [tag(shell, material, "shell")]
+    parts = [tag(shell, material, "shell", exclude_sealed_voids=True)]
     parts.append(tag(
         flange_ring(r_open + 0.006, max(0.02, r_open - ring_w), ring_t, (0.0, 0.0, ring_t * 0.35)),
         material,

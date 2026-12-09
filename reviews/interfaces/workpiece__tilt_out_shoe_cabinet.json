@@ -1,14 +1,66 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:tilt_out_shoe_cabinet",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "9206a87526ec12ec745ab7e89a222cc3ec2f1fc4ce1e53939b9889ea602799f5",
-    "source_commit": null,
+    "sha256": "978cf63771e2c2932ef008387e9e3ac1513b4c35442838e38a1356d1a003b768",
+    "source_commit": "71f510d567cefab5f75b160517423a466f587245",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.720858+00:00"
+    "recorded_at": "2026-12-07T10:21:49.102099+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-07 乙组用户确认本轮 6 类工件均无问题。审查 seed 0–9，源码 71f510d5，样本 本机 yi-shoe-cavity-local 复审批次。用户明确确认翻斗鞋柜内腔修复无问题。",
+    "field_issues": [],
+    "seed_issues": [],
+    "reviewed_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "interface_id": "workpiece:tilt_out_shoe_cabinet",
+    "reviewed_at": "2026-12-07T10:25:14.399928+00:00"
+  },
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "乙组用户",
+        "notes": "用户确认翻斗鞋柜内腔不需要喷涂。旧审查批次 fb09a4da 的 seed 0–9 全面均为喷涂目标；范围包括两斗和三斗构型。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target",
+            "note": "两斗样本 180 个面全部为目标，柜腔及斗内面未排除。"
+          },
+          {
+            "seed": 2,
+            "field": "spray_target",
+            "note": "三斗样本 240 个面全部为目标，柜腔及斗内面未排除。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "workpiece:tilt_out_shoe_cabinet",
+        "reviewed_at": "2026-12-07T10:11:15.818751+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "1b20a5d0cea87be09fcdbc6e1cf9a852041e032263064c84488b97eb6847c2c5",
+        "source_commit": "fb09a4dac5ea7b9684a2661264444079fb125576",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-12-07T09:16:25.413501+00:00"
+      }
+    }
+  ]
 }

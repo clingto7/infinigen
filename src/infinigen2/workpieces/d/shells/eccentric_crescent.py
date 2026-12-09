@@ -64,7 +64,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         ((mouth_outer + mouth_inner) * 0.5, 0.0, z0 + height * 0.5),
     )
     cut(shell, notch, what="axial mouth")
-    parts.insert(0, tag(shell, material, "shell"))
+    parts.insert(0, tag(shell, material, "shell", exclude_sealed_voids=True))
     yaw = pf.random.uniform(rng_style, 0.0, 2.0 * math.pi)
     return rest_on_ground(pose(finish(parts), rotation=(0.0, 0.0, yaw)))
 

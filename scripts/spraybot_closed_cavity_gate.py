@@ -1,7 +1,7 @@
 """Conservative checks for the fixed closed-cabinet spray task.
 
 Reads the exported OBJ, per-face attributes and structure legend. The check is
-limited to axis-aligned cabinet fronts whose outward direction is +X. It does
+limited to +X-facing cabinets, with a separate check for tilted bin fronts. It does
 not infer nozzle reach or decide whether a gap makes a cavity open.
 """
 
@@ -11,6 +11,25 @@ import json
 from pathlib import Path
 
 import numpy as np
+
+
+TILT_OUT_SHOE_CABINET = "workpiece:tilt_out_shoe_cabinet"
+
+GROUND_CONTACT_PARTS = {
+    "spraybot:open_cell_shelf": {"outer_frame"},
+    "spraybot:side_storage_desk": {"side_storage"},
+    "spraybot:thin_drawer_desk": {"desk_base"},
+    "spraybot:storage_coffee_table": {"base"},
+    "spraybot:storage_cabinet_single_door": {"outer_frame", "door_frame"},
+}
+
+
+OPEN_CELL_PARTS = {
+    "spraybot:open_cell_shelf": {"outer_frame", "back_panel", "horizontal_divider", "vertical_divider"},
+    "spraybot:side_storage_desk": {"side_storage"},
+    "spraybot:storage_coffee_table": {"outer_frame", "back_panel", "horizontal_divider", "vertical_divider"},
+    "spraybot:thin_drawer_desk": {"thin_storage"},
+}
 
 
 REQUIRED_BACK_GENERATORS = {
@@ -45,6 +64,56 @@ BACK_EXTENTS = {
 }
 
 
+def _open_cell_errors(generator, body, named, points, centers, normals, target, reason, ground):
+    # Check broad planes in the exported geometry rather than infer bevels or
+    # exactly reconstruct the constructor's frame thickness from triangles.
+    errors = []
+    detailed_parts = generator in {"spraybot:open_cell_shelf", "spraybot:storage_coffee_table"}
+    horizontal_boards = named("outer_frame", "horizontal_divider") if detailed_parts else body
+    vertical_boards = named("outer_frame", "vertical_divider") if detailed_parts else body
+    bodies = [body]
+    if generator == "spraybot:side_storage_desk":
+        split = (points[body, :, 1].min() + points[body, :, 1].max()) / 2
+        bodies = [body & (centers[:, 1] < split), body & (centers[:, 1] > split)]
+    for cell_body in bodies:
+        if not np.any(cell_body):
+            errors.append("open storage body is missing")
+            continue
+        lower = points[cell_body].min(axis=(0, 1))
+        upper = points[cell_body].max(axis=(0, 1))
+        lo = lower + 0.5
+        hi = upper - 0.5
+        depth = (centers[:, 0] > lo[0]) & (centers[:, 0] < hi[0])
+        floor = (normals[:, 2] > 0.98) & (centers[:, 2] > lo[2]) & (
+            centers[:, 2] < lower[2] + 0.33 * (upper[2] - lower[2])
+        )
+        ceiling = (normals[:, 2] < -0.98) & (centers[:, 2] < hi[2]) & (
+            centers[:, 2] > upper[2] - 0.33 * (upper[2] - lower[2])
+        )
+        # A board end touching a perimeter wall faces into that board,
+        # opposite to the visible inside face of the perimeter wall.
+        y_band = 0.20 * (upper[1] - lower[1])
+        sides = (
+            ((normals[:, 1] > 0.98) & (centers[:, 1] < upper[1] - y_band))
+            | ((normals[:, 1] < -0.98) & (centers[:, 1] > lower[1] + y_band))
+        ) & (centers[:, 1] > lo[1]) & (centers[:, 1] < hi[1])
+        rear = (normals[:, 0] > 0.98) & (centers[:, 0] < lower[0] + 0.15 * (upper[0] - lower[0]))
+        for label, sample in (
+            ("floor", floor & horizontal_boards), ("ceiling", ceiling & horizontal_boards),
+            ("side walls", sides & vertical_boards), ("inner back", rear),
+        ):
+            inner = cell_body & depth & sample
+            if (label != "inner back" and not np.any(inner)) or np.any(target[inner] | (reason[inner] != 3)):
+                errors.append(f"open cell {label} must be excluded as internal_cavity")
+        exterior = cell_body & np.any(
+            ((centers <= lower + 0.01) & (normals < -0.98))
+            | ((centers >= upper - 0.01) & (normals > 0.98)), axis=1
+        )
+        if np.any(exterior & ~ground & ~target):
+            errors.append("open storage exterior or opening rim lost a target")
+    return errors
+
+
 def check_episode(episode: Path) -> dict:
     metadata = json.loads((episode / "metadata.json").read_text())
     structure = json.loads((episode / "structure.json").read_text())
@@ -72,11 +141,35 @@ def check_episode(episode: Path) -> dict:
     def named(*names: str) -> np.ndarray:
         return np.isin(parts, [key for key, value in legend.items() if value in names])
 
+    generator = metadata["generator"]
     errors = []
+    ground_faces = np.zeros(len(target), dtype=bool)
+    if generator in GROUND_CONTACT_PARTS:
+        # Check the delivered triangle vertices in millimetres, with 1 um
+        # rounding slack relative to the construction-side floor tolerance.
+        ground_faces = (
+            named(*GROUND_CONTACT_PARTS[generator])
+            & (normals[:, 2] < -0.95)
+            & (points[:, :, 2].max(axis=1) <= vertices[:, 2].min() + 0.201)
+        )
+        # Export tessellation can cut a small triangle near the lowest point
+        # of an oblique sole whose original face is not in full contact. Only
+        # flat underside triangles are required to carry the exclusion.
+        flat_contact = ground_faces & (normals[:, 2] < -0.99999)
+        if ((generator != "spraybot:storage_coffee_table" and not np.any(flat_contact))
+                or np.any(target[flat_contact]) or np.any(reason[flat_contact] != 2)):
+            errors.append("flat ground contact must be excluded as component_policy")
+        if generator in OPEN_CELL_PARTS:
+            storage_body = named(*OPEN_CELL_PARTS[generator])
+            if np.any(~target & ~ground_faces & (~storage_body | (reason != 3))):
+                errors.append("open storage lost an exterior target outside its cavity and ground contact")
+            errors.extend(_open_cell_errors(
+                generator, storage_body, named, points, centers, normals, target, reason, ground_faces
+            ))
     if np.any((reason == 3) & target):
         errors.append("internal_cavity reason still targets a face")
     closed = np.any(named("door_frame", "door_panel", "drawer_front", "drawer"))
-    if metadata["generator"] not in {"workpiece:storage_chest", "spraybot:storage_bed"} and not closed and np.any(reason == 3):
+    if generator not in OPEN_CELL_PARTS and generator not in {"workpiece:storage_chest", "spraybot:storage_bed"} and not closed and np.any(reason == 3):
         errors.append("open-front cells were excluded as closed cavities")
     if np.any(named("drawer_box") & target):
         errors.append("closed drawer box still targets a face")
@@ -89,9 +182,30 @@ def check_episode(episode: Path) -> dict:
                 errors.append(f"closed {name} door has no excluded rear")
     elif np.any(door & (normals[:, 0] < -0.75) & target):
         errors.append("closed door rear still targets a face")
-    if np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
-        errors.append("closed drawer front rear still targets a face")
     back = named("back_panel")
+    if generator == TILT_OUT_SHOE_CABINET:
+        areas = 0.5 * np.linalg.norm(np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]), axis=1)
+        # With this interface's size and tilt ranges, only the broad front
+        # panels are this large with an X-facing normal. Thin board ends
+        # can have the same normals and are intentionally outside this check.
+        bin_front = named("drawer_front") & (areas > 10_000)
+        interior = {
+            "bin front rear": bin_front & (normals[:, 0] < -0.75),
+            "cabinet inner back": back & (normals[:, 0] > 0.75),
+            "bin divider": named("shelf"),
+        }
+        exterior = {
+            "bin front exterior": bin_front & (normals[:, 0] > 0.75),
+            "cabinet outer back": back & (normals[:, 0] < -0.75),
+        }
+        for label, mask in interior.items():
+            if not np.any(mask) or np.any(target[mask]) or np.any(reason[mask] != 3):
+                errors.append(f"{label} must be marked as internal_cavity")
+        for label, mask in exterior.items():
+            if not np.any(mask) or not np.all(target[mask]):
+                errors.append(f"{label} must remain a spray target")
+    elif np.any(named("drawer_front", "drawer") & (normals[:, 0] < -0.75) & target):
+        errors.append("closed drawer front rear still targets a face")
     if metadata["generator"] == "workpiece:louvered_cabinet":
         areas = 0.5 * np.linalg.norm(
             np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0]),
@@ -115,7 +229,6 @@ def check_episode(episode: Path) -> dict:
         full_back_area = np.ptp(vertices[:, 1]) * np.ptp(vertices[:, 2])
         if rear_area < 0.5 * full_back_area:
             errors.append("louvered cabinet broad back panel is missing")
-    generator = metadata["generator"]
     if generator in REQUIRED_BACK_GENERATORS:
         if not np.any(back):
             errors.append("required pinned back_panel is missing")
@@ -180,7 +293,8 @@ def check_episode(episode: Path) -> dict:
         raise ValueError(f"{metadata['generator']} seed {metadata['seed']}: {'; '.join(errors)}")
     return {"generator": metadata["generator"], "seed": metadata["seed"],
             "closed_cavity_faces": int(np.count_nonzero(reason == 3)),
-            "outer_back_faces": int(np.count_nonzero(back))}
+            "outer_back_faces": int(np.count_nonzero(back)),
+            "ground_contact_faces": int(np.count_nonzero(ground_faces & (reason == 2)))}
 
 
 def check_batch(batch: Path, minimum_seeds: int = 20) -> dict:
@@ -190,4 +304,5 @@ def check_batch(batch: Path, minimum_seeds: int = 20) -> dict:
     rows = [check_episode(episode) for episode in episodes]
     return {"status": "closed_cavity_policy_passed", "episodes": len(rows),
             "closed_cavity_faces": sum(row["closed_cavity_faces"] for row in rows),
+            "ground_contact_faces": sum(row["ground_contact_faces"] for row in rows),
             "seeds": [row["seed"] for row in rows]}

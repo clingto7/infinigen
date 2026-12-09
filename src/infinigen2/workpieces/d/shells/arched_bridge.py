@@ -50,7 +50,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         what="arch tunnel",
     )
     material = hard_material(rng_mat)
-    parts = [tag(shell, material, "shell")]
+    parts = [tag(shell, material, "shell", exclude_sealed_voids=True)]
     if pf.control.choice(rng_style, [(False, 1.0), (True, 1.4)]):
         ridge_h = pf.random.uniform(rng_style, 0.018, 0.040)
         ridge_t = pf.random.uniform(rng_style, 0.045, 0.090)

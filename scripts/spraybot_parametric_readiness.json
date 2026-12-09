@@ -288,6 +288,118 @@
     "workpiece:car_bumper": {
       "parametric_schema": "spraybot.parametric.v5",
       "tested_seeds": 20
+    },
+    "spraybot:storage_cabinet_single_door": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:single_door": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:double_door": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:straight_leg_desk": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:rectangular_window": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:curved_window": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:open_cell_shelf": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:storage_coffee_table": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:thin_drawer_desk": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:side_storage_desk": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:dining_chair": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:four_leg_table": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:frame_table": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:pedestal_table": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:round_stool": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "spraybot:shell_chair": {
+      "parametric_schema": "spraybot.parametric.v3",
+      "tested_seeds": 20
+    },
+    "workpiece:infinigen_chair": {
+      "parametric_schema": "spraybot.parametric.v6",
+      "tested_seeds": 20
+    },
+    "workpiece:arched_bridge": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:eccentric_crescent": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:inclined_bore": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:notched_flange": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:pump_body": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:ribbed_shroud": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:stepped_cavity": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:valve_housing": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:volute_housing": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:windowed_dome": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
+    },
+    "workpiece:wye_pipe": {
+      "parametric_schema": "spraybot.parametric.v4",
+      "tested_seeds": 20
     }
   }
 }

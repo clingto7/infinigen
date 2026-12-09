@@ -152,7 +152,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
         what="inlet flange",
     )
     return rest_on_ground(finish([
-        tag(shell, material, "shell"),
+        tag(shell, material, "shell", exclude_sealed_voids=True),
         tag(ring, material, "flange"),
     ]))
 

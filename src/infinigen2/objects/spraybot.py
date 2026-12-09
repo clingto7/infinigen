@@ -14,6 +14,7 @@ from collections.abc import Callable
 from typing import NamedTuple
 
 import bmesh
+import numpy as np
 import procfunc as pf
 
 from infinigen2.objects import (
@@ -59,6 +60,7 @@ def _open_cell_shelf(rng: pf.RNG):
         n_spaces_z=pf.random.randint(rng_grid, 2, 5),
         back_width=0.02,
         spray_tags=True,
+        exclude_open_cells=True,
     )
 
 
@@ -337,7 +339,7 @@ def _wide_door_cabinet(rng: pf.RNG):
 
 
 def _storage_coffee_table(rng: pf.RNG):
-    return table.table_coffee_storage_rand(rng, spray_tags=True)
+    return table.table_coffee_storage_rand(rng, spray_tags=True, exclude_open_cells=True)
 
 
 def _storage_bed(rng: pf.RNG):
@@ -441,13 +443,13 @@ def _double_window_panel_door(rng: pf.RNG):
 
 
 def _side_storage_desk(rng: pf.RNG):
-    return desk.desk_with_side_storage_rand(rng, spray_tags=True)
+    return desk.desk_with_side_storage_rand(rng, spray_tags=True, exclude_open_cells=True)
 
 
 def _thin_drawer_desk(rng: pf.RNG):
     # The accepted merged family uses the tabletop-plus-thin-storage variant;
     # the integrated tabletop variant remains an internal source function.
-    return desk.desk_with_top_storage_rand(rng, spray_tags=True)
+    return desk.desk_with_top_storage_rand(rng, spray_tags=True, exclude_open_cells=True)
 
 
 def _storage_composite_cabinet(rng: pf.RNG):
@@ -736,6 +738,35 @@ def _remove_degenerate_faces(mesh: pf.MeshObject) -> int:
         bm.free()
 
 
+# Legacy part IDs are local to each generator. Only parts that support the
+# assembled workpiece are eligible; raised shelves and desk undersides are not.
+_GROUND_CONTACT_PARTS = {
+    "open_cell_shelf": {0},
+    "side_storage_desk": {1},
+    "thin_drawer_desk": {2},
+    "storage_coffee_table": {8},
+    "storage_cabinet_single_door": {0, 4},
+}
+
+
+def _exclude_ground_contact_faces(obj: pf.MeshObject, support_parts: set[int]) -> None:
+    mesh_obj = obj.item()
+    world = mesh_obj.matrix_world
+    normal_transform = world.to_3x3().inverted().transposed()
+    z = [(world @ vertex.co).z for vertex in mesh_obj.data.vertices]
+    ground = min(z)
+    parts = pf.ops.attr.read_attribute(obj, "spray_part", domain="FACE")
+    # Require the entire polygon to lie against the ground. A bevel or a
+    # visible apron merely touching the floor at one edge still gets coated.
+    excluded = np.asarray([
+        part in support_parts
+        and (normal_transform @ face.normal).normalized().z < -0.95
+        and all(z[index] <= ground + 0.0002 for index in face.vertices)
+        for face, part in zip(mesh_obj.data.polygons, parts, strict=True)
+    ], dtype=bool)
+    spray.exclude_spray_target_faces(obj, excluded, reason="component_policy")
+
+
 def generate_workpiece(category_id: str, rng: pf.RNG) -> WorkpieceResult:
     """Generate one instance from a registered interface using ``rng``."""
     category_id = ALIASES.get(category_id, category_id)
@@ -752,5 +783,13 @@ def generate_workpiece(category_id: str, rng: pf.RNG) -> WorkpieceResult:
     # chair precedent; furniture assemblies can produce the same artifact.
     removed = _remove_degenerate_faces(mesh_object)
     spray.ensure_spray_target_reason(mesh_object)
+    if category_id in {"single_door", "double_door"}:
+        # These variants export generator-local part codes, not shared IDs.
+        glass_ids = [part_id for part_id, name in legend.items() if name == "glass"]
+        if glass_ids:
+            parts = pf.ops.attr.read_attribute(mesh_object, "spray_part", domain="FACE")
+            spray.exclude_spray_target_faces(mesh_object, np.isin(parts, glass_ids), reason="non_spray_material")
+    if category_id in _GROUND_CONTACT_PARTS:
+        _exclude_ground_contact_faces(mesh_object, _GROUND_CONTACT_PARTS[category_id])
     spray.write_geometry_accessibility(mesh_object)
     return WorkpieceResult(mesh_object, category_id, legend, removed, None)

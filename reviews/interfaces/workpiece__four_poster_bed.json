@@ -1,14 +1,34 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:four_poster_bed",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "9737d1095dcaa640395e81b6dad56283c192ab8b82e79e303e5eaca701bb7efb",
-    "source_commit": null,
+    "sha256": "ebeb07cd5eb8a50dfaa5453f9705a7de552b6f12dd5366e512b442d374f980e1",
+    "source_commit": "fb09a4dac5ea7b9684a2661264444079fb125576",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.717577+00:00"
+    "recorded_at": "2026-12-07T09:16:22.741237+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-07 乙组用户确认本轮 6 类工件均无问题。审查 seed 0–9，源码 fb09a4da，样本 /sfs/hqb/review-roots/yi-b-seeds10-fb09a4da。",
+    "field_issues": [],
+    "seed_issues": [],
+    "reviewed_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "interface_id": "workpiece:four_poster_bed",
+    "reviewed_at": "2026-12-07T10:25:14.343934+00:00"
+  }
 }

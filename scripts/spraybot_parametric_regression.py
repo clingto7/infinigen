@@ -40,7 +40,7 @@ def main():
         from spraybot_mass_worker import write_episode, existing_seeds
         from spraybot_parametric_gate import gate
         from spraybot_parametric_compare_uncaptured import compare
-        from spraybot_closed_cavity_gate import check_batch
+        from spraybot_closed_cavity_gate import GROUND_CONTACT_PARTS, check_batch
         from spraybot_handle_target_gate import check_batch as check_handle_batch
         from spraybot_shell_cavity_gate import SHELLS, check_batch as check_shell_batch
         category = args.one.split(':', 1)[1]
@@ -54,7 +54,7 @@ def main():
         result = {'geometry_gate': gate(batch, args.count),
                   'capture_invariance': compare(batch, args.count),
                   'handle_target_policy': check_handle_batch(batch, args.count)}
-        if args.one in {
+        if args.one in GROUND_CONTACT_PARTS or args.one in {
             'workpiece:sideboard', 'workpiece:corner_cabinet',
             'workpiece:wall_cabinet', 'workpiece:tv_stand',
             'workpiece:nightstand', 'workpiece:bookcase_with_doors',
@@ -63,8 +63,9 @@ def main():
             'workpiece:legged_cabinet', 'workpiece:storage_bench',
             'workpiece:dressing_table', 'spraybot:storage_cabinet_single_door',
             'workpiece:louvered_cabinet',
+            'workpiece:tilt_out_shoe_cabinet',
             'spraybot:storage_drawer_cabinet', 'spraybot:storage_composite_cabinet',
-            'spraybot:storage_bed', 'spraybot:storage_coffee_table',
+            'spraybot:storage_bed',
         }:
             result['closed_cavity_policy'] = check_batch(batch, args.count)
         if args.one in {f'workpiece:{name}' for name in SHELLS}:

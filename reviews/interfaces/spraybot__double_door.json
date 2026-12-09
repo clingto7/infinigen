@@ -1,14 +1,49 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "spraybot:double_door",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "1b510310f547873d251bb5df87cf33467f85f9ca703704f2a3d723d634c837d5",
-    "source_commit": null,
+    "sha256": "93ce212dec3e63e78b70d3e5bb2a6006d6505785ef773fcb3cff8dd86a9aad03",
+    "source_commit": "602ae9123bda0f93f503df3b748fe9fd59904398",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.713142+00:00"
+    "recorded_at": "2026-12-08T02:02:14.354815+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认修复后玻璃面原因码为 1，复审通过。审查样本为 602ae912 的 seed 0–9。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "spraybot:double_door",
+    "reviewed_at": "2026-12-08T02:06:56.625670+00:00"
+  },
+  "review_history": [
+    {
+      "human_review": {
+        "status": "needs_fix",
+        "reviewer": "乙组用户",
+        "notes": "2026-12-07 乙组用户确认本轮六类样本没有问题。审查对象为源码 fb09a4da 的候选样本，seed 0–9，审查目录 /sfs/hqb/review-roots/yi-c1-seeds10-fb09a4da-scoped。同时保留导出字段核对发现的玻璃原因码偏差，继续等待字段修复。",
+        "field_issues": [
+          {
+            "seed": 0,
+            "field": "spray_target_reason",
+            "note": "32 个玻璃三角面均为非目标，原因码为 2，契约要求非喷涂材质使用原因码 1。"
+          }
+        ],
+        "seed_issues": [],
+        "interface_id": "spraybot:double_door",
+        "reviewed_at": "2026-12-07T11:15:27.673378+00:00"
+      },
+      "machine_gate": {
+        "status": "passed",
+        "sha256": "03fa8237535eec424e1e74a0665df37f8251992e39867bcdd66a104502b9273c",
+        "source_commit": "fb09a4dac5ea7b9684a2661264444079fb125576",
+        "geometry_episodes": 20,
+        "invariance_seeds": 20,
+        "recorded_at": "2026-12-07T10:59:33.891930+00:00"
+      }
+    }
+  ]
 }

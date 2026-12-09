@@ -250,20 +250,59 @@ def fuse(host: pf.MeshObject, piece: pf.MeshObject, *, what: str = "union") -> p
     return _require_solid(host, what)
 
 
-def _outward_normals(obj: pf.MeshObject) -> None:
+def _sealed_void_faces(bm: bmesh.types.BMesh) -> set[bmesh.types.BMFace]:
+    """Find closed inward-wound components in the Boolean result."""
+    volumes = {face: 0.0 for face in bm.faces}
+    for a, b, c in bm.calc_loop_triangles():
+        pa, pb, pc = (loop.vert.co for loop in (a, b, c))
+        volumes[a.face] += pa.dot(pb.cross(pc))
+    remaining = set(volumes)
+    enclosed = set()
+    while remaining:
+        pending = [remaining.pop()]
+        component = []
+        closed = True
+        while pending:
+            face = pending.pop()
+            component.append(face)
+            for edge in face.edges:
+                closed &= edge.is_manifold and edge.is_contiguous
+                for neighbor in edge.link_faces:
+                    if neighbor in remaining:
+                        remaining.remove(neighbor)
+                        pending.append(neighbor)
+        # Exterior surfaces wind positively. A through-hole remains connected
+        # to that exterior; a sealed Boolean void winds negatively on its own.
+        if closed and sum(volumes[face] for face in component) < -1e-12:
+            enclosed.update(component)
+    return enclosed
+
+
+def _outward_normals(obj: pf.MeshObject, *, exclude_sealed_voids: bool = False) -> None:
     data = obj.item().data
     bm = bmesh.new()
     try:
         bm.from_mesh(data)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        enclosed = set()
+        if exclude_sealed_voids:
+            # Adding a custom-data layer invalidates existing face references.
+            reasons = bm.faces.layers.int.get("spray_target_reason")
+            if reasons is None:
+                reasons = bm.faces.layers.int.new("spray_target_reason")
+            enclosed = _sealed_void_faces(bm)
+            for face in enclosed:
+                face[reasons] = spray.SPRAY_TARGET_REASON_IDS["internal_cavity"]
+        bmesh.ops.recalc_face_normals(bm, faces=[face for face in bm.faces if face not in enclosed])
         bm.to_mesh(data)
         data.update()
     finally:
         bm.free()
 
 
-def tag(obj: pf.MeshObject, material: pf.Material, part: str) -> pf.MeshObject:
-    _outward_normals(obj)
+def tag(
+    obj: pf.MeshObject, material: pf.Material, part: str, *, exclude_sealed_voids: bool = False
+) -> pf.MeshObject:
+    _outward_normals(obj, exclude_sealed_voids=exclude_sealed_voids)
     pf.ops.object.set_material(
         obj, surface=material.surface, displacement=material.displacement
     )

@@ -53,6 +53,7 @@ def _side_cell_shelf_base_rand(
     front_style: str | None = None,
     shared_parts: bool = False,
     back_width: float | None = None,
+    exclude_open_cells: bool = False,
 ) -> pf.MeshObject:
     (
         rng_frame,
@@ -84,6 +85,7 @@ def _side_cell_shelf_base_rand(
         row_divider_width=row_divider_width,
         col_divider_width=col_divider_width,
         back_width=back_width,
+        exclude_open_cells=exclude_open_cells,
         desired_slot_aspect=pf.random.uniform(rng_aspect, 2.0, 10.0),
         front_style=front_style if front_style is not None else ("open" if spray_tags else None),
         spray_tags=spray_tags,
@@ -114,7 +116,7 @@ def _side_cell_shelf_base_rand(
             domain="FACE",
             overwrite=True,
         )
-        pf.ops.attr.write_attribute(left, True, "spray_target", domain="FACE", overwrite=True)
+        # Keep the storage generator's closed-front coating exclusions.
     return left
 
 
@@ -125,6 +127,7 @@ def _thin_cell_shelf_rand(
     bottom_height: float,
     frame_material: pf.Material | None = None,
     spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> pf.MeshObject:
     rng_frame, rng_row, rng_col, rng_back, rng_storage, rng_aspect = rng.spawn(6)
     result = storage.storage_composite_rand(
@@ -140,6 +143,7 @@ def _thin_cell_shelf_rand(
         desired_slot_aspect=pf.random.uniform(rng_aspect, 2.0, 10.0),
         front_style="open" if spray_tags else None,
         spray_tags=spray_tags,
+        exclude_open_cells=exclude_open_cells,
     ).mesh
     pf.ops.object.set_transform(
         result,
@@ -153,7 +157,6 @@ def _thin_cell_shelf_rand(
             domain="FACE",
             overwrite=True,
         )
-        pf.ops.attr.write_attribute(result, True, "spray_target", domain="FACE", overwrite=True)
     return result
 
 
@@ -194,6 +197,7 @@ def _side_storage_tabletop_surface_rand(
     front_style: str | None = None,
     shared_parts: bool = False,
     back_width: float | None = None,
+    exclude_open_cells: bool = False,
 ) -> pf.MeshObject:
     from infinigen2.util import spray
 
@@ -208,6 +212,7 @@ def _side_storage_tabletop_surface_rand(
         front_style=front_style,
         shared_parts=shared_parts,
         back_width=back_width,
+        exclude_open_cells=exclude_open_cells,
     )
     result = table.table_dining_rand(
         rng_table,
@@ -249,6 +254,7 @@ def _tabletop_storage_surface_rand(
     rng: pf.RNG,
     dimensions: pf.Vector,
     spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> pf.MeshObject:
     (
         rng_top,
@@ -282,6 +288,7 @@ def _tabletop_storage_surface_rand(
         cabinet_height=cabinet_height,
         bottom_height=base_height,
         spray_tags=spray_tags,
+        exclude_open_cells=exclude_open_cells,
     )
     pf.ops.object.join(base, cabinet)
     result = table.table_dining_rand(
@@ -323,12 +330,15 @@ def desk_integrated_storage_rand(
 
 
 def desk_with_top_storage_rand(
-    rng: pf.RNG, dimensions: pf.Vector | None = None, spray_tags: bool = False
+    rng: pf.RNG, dimensions: pf.Vector | None = None, spray_tags: bool = False,
+    exclude_open_cells: bool = False,
 ) -> DeskResult:
     rng_dimensions, rng_surface = rng.spawn(2)
     if dimensions is None:
         dimensions = desk_dimensions_rand(rng_dimensions)
-    mesh = _tabletop_storage_surface_rand(rng_surface, dimensions, spray_tags=spray_tags)
+    mesh = _tabletop_storage_surface_rand(
+        rng_surface, dimensions, spray_tags=spray_tags, exclude_open_cells=exclude_open_cells
+    )
     mesh.item().name = "desk"
     return DeskResult(mesh)
 
@@ -340,6 +350,7 @@ def desk_with_side_storage_rand(
     front_style: str | None = None,
     shared_parts: bool = False,
     back_width: float | None = None,
+    exclude_open_cells: bool = False,
 ) -> DeskResult:
     rng_dimensions, rng_surface = rng.spawn(2)
     if dimensions is None:
@@ -351,6 +362,7 @@ def desk_with_side_storage_rand(
         front_style=front_style,
         shared_parts=shared_parts,
         back_width=back_width,
+        exclude_open_cells=exclude_open_cells,
     )
     mesh.item().name = "desk"
     return DeskResult(mesh)

@@ -63,13 +63,31 @@ it is never inferred from `geometry_accessible`. For example, internal walls in
 Their `geometry_accessible` value can still be true because the bores open to the
 exterior; no usable passage-width value is currently supplied.
 
+For the coworker D shell review, a watertight inward-wound boundary created
+by a sealed Boolean void is tagged as an internal cavity before normal
+recalculation. Open tunnels and exposed recesses keep their exterior coating
+policy. The inclined bore and pump passages retain their explicit
+interface-specific exclusions, as does the existing valve policy.
+
 For a cabinet generated with its door or drawer fixed closed, the door's inward
 face and the closed drawer box are outside the coating task. Cell walls are
 excluded when a back panel and closed front enclose them. The door or drawer
 front, exposed cabinet edges, and exterior back remain governed by their
 ordinary exterior target policy. This decision uses the constructor's closed
-pose and dimensions, not the voxel connectivity field. It does not change
-open-backed or open-front cell walls into non-targets.
+pose and dimensions, not the voxel connectivity field. Selected open-front interfaces have a separate policy below.
+
+For a fixed, upright workpiece, selected storage and desk interfaces exclude
+the downward contact faces of their supporting cabinet, base, or feet using
+`component_policy`. The selection uses the interface's support-part labels and
+requires the entire face to lie in the ground plane within the mesh tolerance.
+Exposed bevels and aprons and the underside of an elevated storage box stay
+in the coating task. For `open_cell_shelf`, `side_storage_desk`,
+`thin_drawer_desk`, and `storage_coffee_table`, the boards facing into an open
+cell use `internal_cavity`: inner side walls, divider and shelf faces, and the
+inward face of any back panel. Opening rims, exterior backs, desk tops and
+exterior sides remain targets. The rule uses the shelf's own board roles and
+assembly frame; it applies regardless of slot depth.
+
 The exported-artifact check in `scripts/spraybot_closed_cavity_gate.py` is
 applied to affected cabinet interfaces during the 20-seed regression. It
 checks inward door/drawer faces, drawer boxes, inner and outer back faces,

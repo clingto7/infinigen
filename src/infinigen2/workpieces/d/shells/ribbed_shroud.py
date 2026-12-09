@@ -86,7 +86,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
     _drop_slivers(shell)
 
     material = hard_material(rng_mat)
-    parts = [tag(shell, material, "shell")]
+    parts = [tag(shell, material, "shell", exclude_sealed_voids=True)]
     lo = math.radians(25.0)
     hi = math.radians(155.0)
     for index in range(n_rib):

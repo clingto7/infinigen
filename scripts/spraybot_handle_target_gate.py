@@ -25,6 +25,10 @@ def check_episode(episode: Path) -> dict:
         reason = fields["spray_target_reason"].astype(int)
     if len(parts) != len(target) or len(parts) != len(reason):
         raise ValueError(f"handle fields differ in length: {episode}")
+    if metadata["generator"] in {"spraybot:single_door", "spraybot:double_door"}:
+        glass = np.isin(parts, [int(code) for code, name in structure["part_legend"].items() if name == "glass"])
+        if np.any(glass & (target | (reason != 1))):
+            raise ValueError(f"{metadata['generator']} seed {metadata['seed']}: glass must use non_spray_material")
     mask = np.isin(parts, list(handles))
     invalid = mask & (~target | (reason != 0))
     if np.any(invalid):

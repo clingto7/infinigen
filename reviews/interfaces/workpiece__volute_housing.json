@@ -1,14 +1,26 @@
 {
   "schema": "spraybot.interface-review.v1",
   "interface_id": "workpiece:volute_housing",
-  "status": "awaiting_review",
+  "status": "ready",
   "machine_gate": {
     "status": "passed",
-    "sha256": "cec10e5c5ab882c52ff2eb94286f1f0b7aa72cf7170675fb0f955652c66110bf",
-    "source_commit": null,
+    "sha256": "9f070fae41f2baaf082f976f3c19efd57d18418fba6826e9b0851e72b0a8dff5",
+    "source_commit": "27a103dfa01fb4de82d7e825e762530e0cf9b9db",
     "geometry_episodes": 20,
     "invariance_seeds": 20,
-    "recorded_at": "2026-11-15T12:31:56.721188+00:00"
+    "recorded_at": "2026-12-08T03:36:10.357852+00:00"
   },
-  "human_review": null
+  "human_review": {
+    "status": "accepted",
+    "reviewer": "乙组用户",
+    "notes": "2026-12-08 乙组用户确认本轮八类样本通过。证据源码 27a103df，审查样本 seed 0–9。",
+    "field_issues": [],
+    "seed_issues": [],
+    "interface_id": "workpiece:volute_housing",
+    "reviewed_at": "2026-12-08T08:37:33.437228+00:00"
+  },
+  "invalidation": {
+    "reason": "乙组确认开放拱洞、孔道和凹槽仍属喷涂目标，只排除工件真正封闭的空腔内壁。上一版 f56e60e4 按切削来源排除了开放内壁，需复审。",
+    "recorded_at": "2026-12-08T03:22:17.849081+00:00"
+  }
 }

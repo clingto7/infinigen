@@ -66,7 +66,7 @@ def read_committed_record(generator: str, records: Path = RECORDS) -> dict:
     path = record_path(generator, records)
     relative = path.relative_to(PROJECT)
     result = subprocess.run(["git", "show", f"HEAD:{relative.as_posix()}"],
-                            cwd=PROJECT, capture_output=True, text=True)
+                            cwd=PROJECT, capture_output=True, encoding="utf-8")
     if result.returncode:
         return {"schema": SCHEMA, "interface_id": generator, "status": "developing",
                 "machine_gate": None, "human_review": None}

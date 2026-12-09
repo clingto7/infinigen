@@ -47,7 +47,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             rotation=(0.0, theta, 0.0),
             vertices=40,
         ),
-        what="inclined bore",
+        what="inclined bore", internal_cavity=True,
     )
     if pf.control.choice(rng_style, [(False, 1.0), (True, 1.0)]):
         slot_w = pf.random.uniform(rng_style, 0.045, 0.080)

@@ -82,7 +82,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             segments=24,
             rings=12,
         ),
-        what="pump mouth",
+        what="pump mouth", internal_cavity=True,
     )
     slot_w = hy * pf.random.uniform(rng_size, 0.42, 0.72)
     slot_d = hx * pf.random.uniform(rng_size, 0.45, 0.80)
@@ -93,7 +93,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             (slot_d, slot_w, hz * 1.35),
             (side * (hx - slot_d * 0.35), 0.0, hz * 1.15),
         ),
-        what="pump slot",
+        what="pump slot", internal_cavity=True,
     )
     pipe_bore = pipe_r - min(0.012, pipe_r * 0.28)
     if pipe_bore > 0.010:
@@ -110,7 +110,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
                 rotation=aim_z(direction),
                 vertices=24,
             ),
-            what="pipe bore",
+            what="pipe bore", internal_cavity=True,
         )
 
     material = hard_material(rng_mat)

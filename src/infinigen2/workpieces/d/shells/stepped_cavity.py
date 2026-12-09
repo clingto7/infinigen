@@ -53,7 +53,7 @@ def build(rng: pf.RNG) -> pf.MeshObject:
             (offset_x, offset_y, (top + bottom) * 0.5),
         )
         cut(shell, cutter, what=f"cavity step {index + 1}")
-    return rest_on_ground(finish([tag(shell, material, "shell")]))
+    return rest_on_ground(finish([tag(shell, material, "shell", exclude_sealed_voids=True)]))
 
 
 register(Category(
